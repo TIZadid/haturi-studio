@@ -8,7 +8,11 @@ export const BOARD = { w: 14, h: 6, d: 0.75 };
 // the upper rail stands further off the board than the lower one, so top medals hang in front of the bottom ones
 export const RAIL = { len: 12, size: 0.75, rails: [{ y: 1.4, standoff: 1.6 }, { y: -1.4, standoff: 0.6 }] };
 export const railFrontZ = (i: number) => BOARD.d / 2 + RAIL.rails[i].standoff + RAIL.size;
-export const medalZ = (i: number) => railFrontZ(i) + 0.05;
+export const DISC = { radius: 0.95, thickness: 0.16, rimTube: 0.07 };
+// neighbouring medals overlap like real ones, so every other medal hangs a little further forward:
+// discs never share a depth (no flicker) and a swinging medal never passes through its neighbour
+export const MEDAL_STAGGER = 0.36;
+export const medalZ = (rail: number, slot = 0) => railFrontZ(rail) + 0.05 + (slot % 2) * MEDAL_STAGGER;
 const PER_RAIL = 8;
 const DROP = 0.55;
 
@@ -57,8 +61,8 @@ export const createMedalHanger: ModelFactory = (ctx) => {
     track(new THREE.MeshStandardMaterial({ color: tokenColor(n), metalness: 0.85, roughness: 0.32 })));
   const ribbons = ['--color-accent-2-500', '--color-accent-700', '--color-neutral-700', '--color-accent-2-200', '--color-accent-2-700'].map((n) =>
     track(new THREE.MeshStandardMaterial({ color: tokenColor(n), roughness: 0.9, side: THREE.DoubleSide })));
-  const discGeo = track(new THREE.CylinderGeometry(0.95, 0.95, 0.16, 48));
-  const rimGeo = track(new THREE.TorusGeometry(0.95, 0.07, 10, 48));
+  const discGeo = track(new THREE.CylinderGeometry(DISC.radius, DISC.radius, DISC.thickness, 48));
+  const rimGeo = track(new THREE.TorusGeometry(DISC.radius, DISC.rimTube, 10, 48));
   // each ribbon is two strips meeting in a V at the medal, like the real thing
   const strip = track(new THREE.PlaneGeometry(0.55, 4.3));
   strip.translate(0, -2.15, 0);
@@ -83,7 +87,7 @@ export const createMedalHanger: ModelFactory = (ctx) => {
     disc.position.y = rim.position.y = -4.9;
     for (const m of [left, right, disc, rim]) m.castShadow = true;
     group.add(left, right, disc, rim);
-    group.position.set(slotsX[slot % PER_RAIL] + (railIdx ? 0.35 : 0), railY, medalZ(railIdx));
+    group.position.set(slotsX[slot % PER_RAIL] + (railIdx ? 0.35 : 0), railY, medalZ(railIdx, slot % PER_RAIL));
     root.add(group);
     medals.push({ group, slot, born: settled ? -100 : clock, railY });
   }
@@ -109,10 +113,11 @@ export const createMedalHanger: ModelFactory = (ctx) => {
       clock = elapsed;
       for (const m of medals) {
         const age = clock - m.born;
-        if (ctx.reduced) { m.group.position.y = m.railY; m.group.rotation.x = 0; continue; }
+        if (ctx.reduced) { m.group.position.y = m.railY; m.group.rotation.z = 0; continue; }
         const k = Math.min(age / DROP, 1);
         m.group.position.y = m.railY + 6 * (1 - easeOutBounce(k));
-        m.group.rotation.x = k < 1 ? 0 : swingAngle(age - DROP, 0.35);
+        // sway side to side in the plane of the board, so a new medal settles without cutting through its neighbours
+        m.group.rotation.z = k < 1 ? 0 : swingAngle(age - DROP, 0.12);
       }
       const s = root.userData.shake as number | undefined;
       root.rotation.z = s !== undefined && clock - s < 0.6 ? Math.sin((clock - s) * 40) * 0.02 * (1 - (clock - s) / 0.6) : 0;
