@@ -48,12 +48,3 @@ test('material labels sit on the photo, not in a list below', async ({ page }) =
   await expect(page.locator('.ann__list')).toBeHidden();
   expect(fig.width).toBeGreaterThan(0);
 });
-
-test('the photo slider starts inside the page margin on phones', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'phones scroll the gallery sideways');
-  await page.goto('/products/medal-hanger');
-  const first = page.locator('[data-gallery-track] figure').first();
-  await first.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(400);
-  expect((await first.boundingBox())!.x).toBeGreaterThanOrEqual(15);
-});

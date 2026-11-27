@@ -8,7 +8,7 @@ for (const [id, word, other] of [['medal-hanger', 'Medal Hanger.', 'grid-shelf']
       await expect(page.locator('[data-viewer]')).toBeVisible();
       expect(await page.locator('.specs dt').count()).toBeGreaterThan(2);
       expect(await page.locator('[data-callout]').count()).toBeGreaterThan(0);
-      expect(await page.locator('[data-gallery-track] figure').count()).toBeGreaterThan(0);
+      expect(await page.locator('[data-gallery] [data-strip]').count()).toBeGreaterThan(0);
       await expect(page.locator('a[data-next]')).toHaveAttribute('href', `/products/${other}`);
       await expect(page.locator('main a[data-dm="instagram"]').first()).toBeVisible();
     });
@@ -75,4 +75,70 @@ test('the whole sketch and its labels fit on screen while pinned', async ({ page
     expect(b.y).toBeGreaterThanOrEqual(0);
     expect(b.y + b.height).toBeLessThanOrEqual(vh);
   }
+});
+
+test.describe('in-place gallery', () => {
+  const strips = (page: import('@playwright/test').Page) => page.locator('[data-gallery] [data-strip]');
+
+  test('opens a strip on hover and shows its caption', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'hover is desktop only');
+    await page.goto('/products/medal-hanger');
+    const s = strips(page);
+    const n = await s.count();
+    await s.nth(2).scrollIntoViewIfNeeded();
+    await expect(s.nth(0)).toHaveAttribute('aria-pressed', 'true');
+    await s.nth(2).hover();
+    await expect(s.nth(2)).toHaveAttribute('aria-pressed', 'true');
+    await expect(s.nth(0)).toHaveAttribute('aria-pressed', 'false');
+    await expect(s.nth(2).locator('[data-strip-caption]')).toBeVisible();
+    await expect(s.nth(2).locator('[data-strip-caption]')).toContainText(`03 / ${String(n).padStart(2, '0')}`);
+    // the open strip ends up much wider than a closed one
+    await page.waitForTimeout(900);
+    const open = (await s.nth(2).boundingBox())!, closed = (await s.nth(0).boundingBox())!;
+    expect(open.width).toBeGreaterThan(closed.width * 3);
+  });
+
+  test('is keyboard operable', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'keyboard is desktop only');
+    await page.goto('/products/medal-hanger');
+    const s = strips(page);
+    await s.nth(0).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(s.nth(1)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(s.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
+    await expect(s.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('strips stack on phones and open on tap', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'phone layout');
+    await page.goto('/products/medal-hanger');
+    const s = strips(page);
+    await s.nth(1).scrollIntoViewIfNeeded();
+    const b1 = (await s.nth(1).boundingBox())!, b2 = (await s.nth(2).boundingBox())!;
+    expect(b2.y).toBeGreaterThan(b1.y + b1.height - 1);
+    await s.nth(1).tap();
+    await expect(s.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await page.waitForTimeout(900);
+    expect((await s.nth(1).boundingBox())!.height).toBeGreaterThan((await s.nth(2).boundingBox())!.height * 2);
+    // the open photo stays inside the page margin
+    expect((await s.nth(1).boundingBox())!.x).toBeGreaterThanOrEqual(15);
+  });
+
+  test('a vertical swipe over the gallery scrolls the page', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'touch only');
+    await page.goto('/products/medal-hanger');
+    const s = strips(page);
+    await s.nth(0).scrollIntoViewIfNeeded();
+    const box = (await s.nth(0).boundingBox())!;
+    const before = await page.evaluate(() => scrollY);
+    const cdp = await page.context().newCDPSession(page);
+    const x = box.x + box.width / 2, y = box.y + Math.min(box.height * 0.6, 300);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 10; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - i * 30 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(before + 100);
+  });
 });
