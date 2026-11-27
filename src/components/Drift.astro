@@ -135,6 +135,17 @@ const COPIES = 3;
       viewport.addEventListener('pointercancel', release, on);
       viewport.addEventListener('click', (e) => { if (suppressClick) { e.preventDefault(); e.stopPropagation(); } }, { ...on, capture: true });
       viewport.addEventListener('dragstart', (e) => e.preventDefault(), on);
+      // keyboard focus pauses the row and brings the focused photo on screen (the viewport clips, so focus cannot scroll it)
+      viewport.addEventListener('focusin', (e) => {
+        const tile = (e.target as HTMLElement).closest<HTMLElement>('[data-bento-tile]');
+        if (!tile) return;
+        s.paused = true;
+        const gutter = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gutter')) || 0;
+        s.x = Math.min(0, gutter - tile.offsetLeft);
+      }, on);
+      viewport.addEventListener('focusout', (e) => {
+        if (!viewport.contains(e.relatedTarget as Node | null)) s.paused = false;
+      }, on);
 
       row.dataset.driftRunning = '';
       return { row, s, dir, ro, loop: () => loop };

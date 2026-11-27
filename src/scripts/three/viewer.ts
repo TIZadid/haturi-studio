@@ -3,6 +3,7 @@ import { pad2 } from '../../lib/format';
 import { reducedMotion } from '../motion/lifecycle';
 import { fitDistance } from './layout';
 import { createRenderGate } from './render-gate';
+import { swayAngle } from './sway';
 import { models } from './models';
 import type { ModelHandle } from './models/types';
 import { tokenColor } from './tokens';
@@ -95,8 +96,11 @@ export async function mountViewer(el: HTMLElement): Promise<() => void> {
   // OrbitControls sets touch-action:none; restore vertical page scrolling on touch
   renderer.domElement.style.touchAction = 'pan-y';
 
+  let swayStart: number | null = null;
   const gate = createRenderGate({ idleAfterMs: 1500 });
-  const poke = () => gate.poke(performance.now());
+  // dirty: something changed that must be drawn once, however long it waits (off screen, hidden tab)
+  let dirty = true;
+  const poke = () => { dirty = true; gate.poke(performance.now()); };
   controls.addEventListener('change', poke);
 
   const resize = () => {
@@ -110,6 +114,7 @@ export async function mountViewer(el: HTMLElement): Promise<() => void> {
     camera.updateProjectionMatrix();
     controls.update();
     key.shadow.needsUpdate = true;
+    swayStart = null; // the camera is back at the front; a new sway starts from here
     poke();
   };
   const ro = new ResizeObserver(resize);
@@ -131,6 +136,8 @@ export async function mountViewer(el: HTMLElement): Promise<() => void> {
     if (hit) { m.pick(hit.point); poke(); }
   };
   const onReset = () => { m.reset(); updateCaption(); key.shadow.needsUpdate = true; poke(); };
+  const onRestored = () => { key.shadow.needsUpdate = true; poke(); };
+  renderer.domElement.addEventListener('webglcontextrestored', onRestored);
   renderer.domElement.addEventListener('pointerdown', onDown);
   renderer.domElement.addEventListener('pointerup', onUp);
   resetBtn?.addEventListener('click', onReset);
@@ -147,6 +154,7 @@ export async function mountViewer(el: HTMLElement): Promise<() => void> {
   let frames = 0;
   let shadowPasses = 0;
   const draw = (piecesMoved: boolean) => {
+    dirty = false;
     if (piecesMoved) key.shadow.needsUpdate = true;
     if (key.shadow.needsUpdate) shadowPasses++;
     renderer.render(scene, camera);
@@ -156,11 +164,11 @@ export async function mountViewer(el: HTMLElement): Promise<() => void> {
   // light and the pieces, so they stay put and are not redrawn on every sway frame
   const swayAxis = new THREE.Vector3(0, 1, 0);
   const offset = new THREE.Vector3();
-  let swayAngle = 0;
+  let applied = 0;
   const swayTo = (angle: number) => {
-    offset.copy(camera.position).sub(controls.target).applyAxisAngle(swayAxis, angle - swayAngle);
+    offset.copy(camera.position).sub(controls.target).applyAxisAngle(swayAxis, angle - applied);
     camera.position.copy(controls.target).add(offset);
-    swayAngle = angle;
+    applied = angle;
   };
   const loop = () => {
     raf = requestAnimationFrame(loop);
@@ -169,12 +177,13 @@ export async function mountViewer(el: HTMLElement): Promise<() => void> {
     const t = clock.elapsedTime;
     const now = performance.now();
     const swaying = !reduced && now - lastInput > 3000;
-    if (swaying) swayTo(Math.sin(t * 0.4) * 0.22);
-    else swayAngle = Math.sin(t * 0.4) * 0.22; // resume from the current phase, without a jump
+    // each sway starts at the rest angle and swings evenly to both sides
+    if (swaying) { if (swayStart === null) { swayStart = t; applied = 0; } swayTo(swayAngle(t, swayStart)); }
+    else swayStart = null;
     m.update(dt, t);
     controls.update();
     const piecesMoved = m.animating();
-    if (gate.shouldRender(now, swaying || piecesMoved)) draw(piecesMoved);
+    if (dirty || gate.shouldRender(now, swaying || piecesMoved)) draw(piecesMoved);
   };
   key.shadow.needsUpdate = true;
   draw(true);

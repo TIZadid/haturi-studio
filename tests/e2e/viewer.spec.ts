@@ -86,3 +86,21 @@ test('the idle sway does not redraw the shadows', async ({ page }) => {
   expect(b.frames).toBeGreaterThan(a.frames);
   expect(b.shadows).toBe(a.shadows);
 });
+
+test('a resized viewer draws again when scrolled back into view, even with reduced motion', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'viewport resize');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/products/medal-hanger?debug3d');
+  const viewer = page.locator('[data-viewer="medal-hanger"]');
+  await expect(viewer).toHaveAttribute('data-ready', '', { timeout: 30_000 });
+  const frames = () => viewer.evaluate((el) => (el as HTMLElement & { __viewerDebug: { frames(): number } }).__viewerDebug.frames());
+  await page.waitForTimeout(2000);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.waitForTimeout(500);
+  const before = await frames();
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.waitForTimeout(2500); // longer than the after-input window
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(600);
+  expect(await frames()).toBeGreaterThan(before);
+});

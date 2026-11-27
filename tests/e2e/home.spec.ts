@@ -164,3 +164,22 @@ test('the drift never makes the home page wider than the screen', async ({ page 
     expect((await vp.boundingBox())!.width).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
   }
 });
+
+test('a drift photo with keyboard focus is on screen and holds still', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'keyboard');
+  await page.goto('/');
+  await page.locator('#bento').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(3000); // let the rows drift away from their start
+  const tiles = page.locator('#bento [data-drift-row]').first().locator('a[data-bento-tile]:not([data-copy])');
+  const count = await tiles.count();
+  for (const i of [count - 1, 1]) {
+    await tiles.nth(i).focus();
+    await page.waitForTimeout(100);
+    const a = (await tiles.nth(i).boundingBox())!;
+    const vw = await page.evaluate(() => innerWidth);
+    expect(a.x).toBeGreaterThanOrEqual(0);
+    expect(a.x + a.width).toBeLessThanOrEqual(vw);
+    await page.waitForTimeout(700);
+    expect(Math.abs((await tiles.nth(i).boundingBox())!.x - a.x)).toBeLessThan(2);
+  }
+});

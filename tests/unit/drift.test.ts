@@ -16,6 +16,7 @@ describe('stepDrift', () => {
   it('runs the other way for dir -1', () => expect(stepDrift(rest, 1, { ...o, dir: -1 }).x).toBeCloseTo(-30));
   it('slows down while hovered', () => expect(stepDrift({ ...rest, hovered: true }, 1, o).x).toBeCloseTo(7.5));
   it('ignores the base speed while dragging', () => expect(stepDrift({ ...rest, dragging: true, x: 5 }, 0.5, o).x).toBe(5));
+  it('holds still while paused (a tile has keyboard focus)', () => expect(stepDrift({ ...rest, paused: true, x: 12 }, 1, o).x).toBe(12));
   it('a fling carries on and slows down', () => {
     let s: DriftState = { ...rest, v: 400 };
     const speeds: number[] = [];
