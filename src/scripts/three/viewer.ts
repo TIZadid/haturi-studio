@@ -2,6 +2,7 @@ import type { ModelKind } from '../../lib/product-schema';
 import { pad2 } from '../../lib/format';
 import { reducedMotion } from '../motion/lifecycle';
 import { fitDistance } from './layout';
+import { createRenderGate } from './render-gate';
 import { models } from './models';
 import type { ModelHandle } from './models/types';
 import { tokenColor } from './tokens';
@@ -15,17 +16,24 @@ export function webglAvailable(): boolean {
   }
 }
 
+const loadParts = (kind: ModelKind) => Promise.all([
+  import('three'),
+  import('three/examples/jsm/controls/OrbitControls.js'),
+  import('three/examples/jsm/environments/RoomEnvironment.js'),
+  models[kind](),
+]);
+
+/** Download and parse everything a viewer needs, without drawing anything. */
+export function preloadViewer(kind: ModelKind): Promise<unknown> {
+  return webglAvailable() ? loadParts(kind) : Promise.resolve();
+}
+
 export async function mountViewer(el: HTMLElement): Promise<() => void> {
   const kind = el.dataset.viewer as ModelKind | undefined;
   const stage = el.querySelector<HTMLElement>('.viewer__stage');
   if (!kind || !stage || !webglAvailable()) return () => {};
 
-  const [THREE, { OrbitControls }, { RoomEnvironment }, factory] = await Promise.all([
-    import('three'),
-    import('three/examples/jsm/controls/OrbitControls.js'),
-    import('three/examples/jsm/environments/RoomEnvironment.js'),
-    models[kind](),
-  ]);
+  const [THREE, { OrbitControls }, { RoomEnvironment }, factory] = await loadParts(kind);
   const reduced = reducedMotion();
   const countEl = el.querySelector<HTMLElement>('[data-viewer-count]');
   const resetBtn = el.querySelector<HTMLButtonElement>('[data-viewer-reset]');
@@ -43,7 +51,8 @@ export async function mountViewer(el: HTMLElement): Promise<() => void> {
   const m = model;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  // 1.5x is indistinguishable on these soft materials and draws far fewer pixels than 2x
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
@@ -61,6 +70,8 @@ export async function mountViewer(el: HTMLElement): Promise<() => void> {
   const key = new THREE.DirectionalLight(tokenColor('--color-accent-2-200'), 3);
   key.position.set(-14, 18, 22);
   key.castShadow = true;
+  // shadows are redrawn only on frames where something moves (see the loop)
+  key.shadow.autoUpdate = false;
   key.shadow.mapSize.set(1024, 1024);
   key.shadow.radius = 6;
   Object.assign(key.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30 });
@@ -84,6 +95,10 @@ export async function mountViewer(el: HTMLElement): Promise<() => void> {
   // OrbitControls sets touch-action:none; restore vertical page scrolling on touch
   renderer.domElement.style.touchAction = 'pan-y';
 
+  const gate = createRenderGate({ idleAfterMs: 1500 });
+  const poke = () => gate.poke(performance.now());
+  controls.addEventListener('change', poke);
+
   const resize = () => {
     const { width, height } = stage.getBoundingClientRect();
     if (!width || !height) return;
@@ -94,6 +109,8 @@ export async function mountViewer(el: HTMLElement): Promise<() => void> {
     controls.target.copy(centre);
     camera.updateProjectionMatrix();
     controls.update();
+    key.shadow.needsUpdate = true;
+    poke();
   };
   const ro = new ResizeObserver(resize);
   ro.observe(stage);
@@ -103,7 +120,7 @@ export async function mountViewer(el: HTMLElement): Promise<() => void> {
   const ndc = new THREE.Vector2();
   let down: { x: number; y: number } | null = null;
   let lastInput = performance.now();
-  const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY }; lastInput = performance.now(); };
+  const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY }; lastInput = performance.now(); poke(); };
   const onUp = (e: PointerEvent) => {
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) { down = null; return; }
     down = null;
@@ -111,9 +128,9 @@ export async function mountViewer(el: HTMLElement): Promise<() => void> {
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
     const hit = raycaster.intersectObject(m.root, true)[0];
-    if (hit) m.pick(hit.point);
+    if (hit) { m.pick(hit.point); poke(); }
   };
-  const onReset = () => { m.reset(); updateCaption(); };
+  const onReset = () => { m.reset(); updateCaption(); key.shadow.needsUpdate = true; poke(); };
   renderer.domElement.addEventListener('pointerdown', onDown);
   renderer.domElement.addEventListener('pointerup', onUp);
   resetBtn?.addEventListener('click', onReset);
@@ -122,20 +139,49 @@ export async function mountViewer(el: HTMLElement): Promise<() => void> {
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
   io.observe(el);
 
+  // compile every shader before the first visible frame, so the fade-in runs on a warm GPU instead of stalling
+  await renderer.compileAsync(scene, camera);
+
   const clock = new THREE.Clock();
   let raf = 0;
+  let frames = 0;
+  let shadowPasses = 0;
+  const draw = (piecesMoved: boolean) => {
+    if (piecesMoved) key.shadow.needsUpdate = true;
+    if (key.shadow.needsUpdate) shadowPasses++;
+    renderer.render(scene, camera);
+    frames++;
+  };
+  // the idle sway orbits the camera a little instead of turning the model: the shadows depend only on the
+  // light and the pieces, so they stay put and are not redrawn on every sway frame
+  const swayAxis = new THREE.Vector3(0, 1, 0);
+  const offset = new THREE.Vector3();
+  let swayAngle = 0;
+  const swayTo = (angle: number) => {
+    offset.copy(camera.position).sub(controls.target).applyAxisAngle(swayAxis, angle - swayAngle);
+    camera.position.copy(controls.target).add(offset);
+    swayAngle = angle;
+  };
   const loop = () => {
     raf = requestAnimationFrame(loop);
     if (!visible || document.hidden) { clock.getDelta(); return; }
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
-    if (!reduced && performance.now() - lastInput > 3000) m.root.rotation.y = Math.sin(t * 0.4) * 0.22;
+    const now = performance.now();
+    const swaying = !reduced && now - lastInput > 3000;
+    if (swaying) swayTo(Math.sin(t * 0.4) * 0.22);
+    else swayAngle = Math.sin(t * 0.4) * 0.22; // resume from the current phase, without a jump
     m.update(dt, t);
     controls.update();
-    renderer.render(scene, camera);
+    const piecesMoved = m.animating();
+    if (gate.shouldRender(now, swaying || piecesMoved)) draw(piecesMoved);
   };
+  key.shadow.needsUpdate = true;
+  draw(true);
   loop();
-  el.dataset.ready = '';
+  // reveal only once a frame is on screen
+  requestAnimationFrame(() => { el.dataset.ready = ''; });
+  if (import.meta.env.DEV || location.search.includes('debug3d')) (el as HTMLElement & { __viewerDebug?: unknown }).__viewerDebug = { frames: () => frames, shadowPasses: () => shadowPasses };
 
   return () => {
     cancelAnimationFrame(raf);

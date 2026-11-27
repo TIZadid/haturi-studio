@@ -14,6 +14,8 @@ export interface ModelHandle {
   /** Called with the world-space point of a click on the model. */
   pick(point: T.Vector3): void;
   update(dt: number, elapsed: number): void;
+  /** True while anything is still dropping, swinging or shaking, so the viewer keeps drawing. */
+  animating(): boolean;
   count(): { current: number; max: number; noun: string; fullLine: string };
   reset(): void;
   dispose(): void;

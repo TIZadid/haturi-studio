@@ -48,3 +48,41 @@ for (const [id, start] of [['medal-hanger', 3], ['grid-shelf', 4]] as const) {
     await expect(viewer).toHaveAttribute('data-count', String(start));
   });
 }
+
+test('viewer stops drawing when idle and nothing moves', async ({ page }) => {
+  // reduced motion turns off the idle sway, so after the settle window nothing should be drawn
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/products/medal-hanger?debug3d');
+  const viewer = page.locator('[data-viewer="medal-hanger"]');
+  await expect(viewer).toHaveAttribute('data-ready', '', { timeout: 30_000 });
+  const frames = () => viewer.evaluate((el) => (el as HTMLElement & { __viewerDebug: { frames(): number } }).__viewerDebug.frames());
+  await page.waitForTimeout(2500);
+  const a = await frames();
+  await page.waitForTimeout(1000);
+  expect(await frames()).toBe(a);
+  // and a drag wakes it up again
+  const box = (await viewer.locator('canvas').boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  expect(await frames()).toBeGreaterThan(a);
+});
+
+test('the idle sway does not redraw the shadows', async ({ page }) => {
+  await page.goto('/products/medal-hanger?debug3d');
+  const viewer = page.locator('[data-viewer="medal-hanger"]');
+  await expect(viewer).toHaveAttribute('data-ready', '', { timeout: 30_000 });
+  const read = () => viewer.evaluate((el) => {
+    const d = (el as HTMLElement & { __viewerDebug: { frames(): number; shadowPasses(): number } }).__viewerDebug;
+    return { frames: d.frames(), shadows: d.shadowPasses() };
+  });
+  // the sway starts 3s after the last input; the starting medals have settled long before
+  await page.waitForTimeout(4500);
+  const a = await read();
+  await page.waitForTimeout(1000);
+  const b = await read();
+  expect(b.frames).toBeGreaterThan(a.frames);
+  expect(b.shadows).toBe(a.shadows);
+});

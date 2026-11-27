@@ -92,6 +92,8 @@ export const createMedalHanger: ModelFactory = (ctx) => {
     medals.push({ group, slot, born: settled ? -100 : clock, railY });
   }
 
+  const shaking = () => { const s = root.userData.shake as number | undefined; return s !== undefined && clock - s < 0.6; };
+
   // start with a few medals so it reads as a hanger in use, and invites the next tap
   for (const slot of [1, 4, 9]) hang(slot, true);
 
@@ -122,6 +124,8 @@ export const createMedalHanger: ModelFactory = (ctx) => {
       const s = root.userData.shake as number | undefined;
       root.rotation.z = s !== undefined && clock - s < 0.6 ? Math.sin((clock - s) * 40) * 0.02 * (1 - (clock - s) / 0.6) : 0;
     },
+    // a settle swing of 0.12 rad has decayed to nothing ~2.5s after the drop
+    animating: () => medals.some((m) => clock - m.born < DROP + 2.5) || shaking(),
     count: () => ({ current: medals.length, max: PER_RAIL * 2, noun: 'Medals', fullLine: "That's a good year." }),
     reset() { for (const m of medals.splice(0)) root.remove(m.group); },
     dispose: () => disposables.forEach((d) => d.dispose()),

@@ -36,7 +36,20 @@ const hint = kind === 'medal-hanger' ? 'Drag to turn / Tap to hang a medal' : 'D
   onPage(() => {
     const cleanups: Array<() => void> = [];
     let disposed = false;
-    document.querySelectorAll<HTMLElement>('[data-viewer]').forEach((el) => {
+    const viewers = document.querySelectorAll<HTMLElement>('[data-viewer]');
+    // fetch the 3D code while the browser is idle, so it is ready before the viewer scrolls into view
+    if (viewers.length) {
+      const kind = viewers[0].dataset.viewer as import('../lib/product-schema').ModelKind | undefined;
+      const prefetch = () => { if (kind) import('../scripts/three/viewer').then((v) => v.preloadViewer(kind)).catch(() => {}); };
+      if ('requestIdleCallback' in window) {
+        const id = requestIdleCallback(prefetch, { timeout: 3000 });
+        cleanups.push(() => cancelIdleCallback(id));
+      } else {
+        const id = setTimeout(prefetch, 1500);
+        cleanups.push(() => clearTimeout(id));
+      }
+    }
+    viewers.forEach((el) => {
       const io = new IntersectionObserver(async ([entry]) => {
         if (!entry.isIntersecting) return;
         io.disconnect();

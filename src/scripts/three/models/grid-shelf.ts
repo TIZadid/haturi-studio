@@ -65,6 +65,8 @@ export const createGridShelf: ModelFactory = (ctx) => {
     cups.push({ group, slot, born: settled ? -100 : clock, floor });
   }
 
+  const shaking = () => { const s = root.userData.shake as number | undefined; return s !== undefined && clock - s < 0.6; };
+
   // a few cups already in place, so it reads as a shelf in use
   for (const slot of [1, 6, 8, 15]) place(slot, true);
 
@@ -89,6 +91,7 @@ export const createGridShelf: ModelFactory = (ctx) => {
       const s = root.userData.shake as number | undefined;
       root.rotation.z = s !== undefined && clock - s < 0.6 ? Math.sin((clock - s) * 40) * 0.015 * (1 - (clock - s) / 0.6) : 0;
     },
+    animating: () => cups.some((c) => clock - c.born < DROP) || shaking(),
     count: () => ({ current: cups.length, max: slots.length, noun: 'Cups', fullLine: 'Full house.' }),
     reset() { for (const c of cups.splice(0)) root.remove(c.group); },
     dispose: () => disposables.forEach((d) => d.dispose()),
