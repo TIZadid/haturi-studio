@@ -1,0 +1,172 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { getProducts } from '../lib/products';
+import { splitRows } from '../lib/drift';
+
+// every product's photos, interleaved so no two neighbours are the same piece
+const products = await getProducts();
+const lists = products.map((p) =>
+  [{ src: p.data.hero, alt: p.data.heroAlt }, ...p.data.gallery].map((g) => ({ ...g, href: `/products/${p.id}`, name: p.data.name })),
+);
+const tiles: { src: ImageMetadata; alt: string; href: string; name: string }[] = [];
+for (let i = 0; tiles.length < 12 && lists.some((l) => l[i]); i++) for (const l of lists) if (l[i] && tiles.length < 12) tiles.push(l[i]);
+const rows = splitRows(tiles);
+// three copies per row: one is read and focused, two only fill the loop on very wide screens
+const COPIES = 3;
+---
+<section id="bento" class="section drift" data-ground="white" data-drift>
+  <div class="wrap drift__head">
+    <p class="mono label" data-reveal>[In place] / {tiles.length} photos</p>
+    <hr class="rule" data-reveal="rule" />
+    <h2 class="h-section" data-reveal>Lived with.</h2>
+  </div>
+  <div class="drift__rows">
+    {rows.map((row, r) => (
+      <div class="drift__viewport" data-drift-viewport>
+        <div class="drift__row" data-drift-row data-dir={r === 0 ? 1 : -1}>
+          {Array.from({ length: COPIES }, (_, copy) => row.map((t) => (
+            <a class="tile" href={t.href} data-bento-tile data-cursor="VIEW" draggable="false"
+              aria-hidden={copy > 0 ? 'true' : undefined} tabindex={copy > 0 ? -1 : undefined} data-copy={copy > 0 ? '' : undefined}>
+              <Picture src={t.src} alt={copy > 0 ? '' : t.alt} widths={[400, 700]} sizes="(min-width: 900px) 340px, 180px" formats={['avif', 'webp']} draggable="false" />
+              <span class="tile__name mono">{t.name} →</span>
+            </a>
+          )))}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+<style>
+  .drift__head { display: grid; gap: var(--space-4); margin-bottom: var(--space-8); }
+  /* minmax(0, 1fr): a clipped row must not stretch the grid (and the page) to its full photo strip */
+  .drift__rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  /* without motion (no JS, or reduced motion) each row is a plain sideways scroller */
+  .drift__viewport { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); padding-inline: var(--gutter); touch-action: pan-x pan-y; }
+  .drift__row { display: flex; width: max-content; }
+  .drift:not([data-moving]) .tile[data-copy] { display: none; }
+  .drift[data-moving] .drift__viewport { overflow: clip; padding-inline: 0; touch-action: pan-y; user-select: none; }
+  .drift[data-moving] .drift__row { will-change: transform; }
+  /* margin, not gap: one copy of the row is then exactly a third of its width */
+  .tile { position: relative; display: block; flex: none; margin-inline-end: var(--space-4); overflow: clip; scroll-snap-align: start; height: clamp(200px, 30vw, 420px); aspect-ratio: 4 / 5; background: var(--color-dark); -webkit-user-drag: none; }
+  .tile :global(picture) { height: 100%; }
+  .tile :global(img) { width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: transform 1s var(--ease-out); }
+  .tile:hover :global(img) { transform: scale(1.04); }
+  .tile__name {
+    position: absolute; left: var(--space-2); bottom: var(--space-2); padding: var(--space-1) var(--space-2);
+    background: var(--scrim); color: var(--color-cream); font-size: 10px;
+  }
+  @media (min-width: 900px) {
+    .tile__name { opacity: 0; transform: translateY(6px); transition: opacity 0.3s, transform 0.3s var(--ease-out); left: var(--space-3); bottom: var(--space-3); }
+    .tile:hover .tile__name { opacity: 1; transform: none; }
+  }
+</style>
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { onPage, reducedMotion } from '../scripts/motion/lifecycle';
+  import { stepDrift, wrapOffset, type DriftState } from '../lib/drift';
+  gsap.registerPlugin(ScrollTrigger);
+
+  type W = Window & { __driftTickers?: number };
+  const BASE = 30; // px per second
+  const HOVER_SLOW = 0.25;
+  const FRICTION = 4;
+
+  onPage(() => {
+    const section = document.querySelector<HTMLElement>('[data-drift]');
+    if (!section || reducedMotion()) return;
+    section.dataset.moving = '';
+    const ctrl = new AbortController();
+    const on = { signal: ctrl.signal };
+    let onScreen = false;
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; });
+    io.observe(section);
+
+    const rows = [...section.querySelectorAll<HTMLElement>('[data-drift-row]')].map((row) => {
+      const viewport = row.parentElement!;
+      const dir = (Number(row.dataset.dir) || 1) as 1 | -1;
+      const s: DriftState = { x: 0, v: 0, boost: 0, hovered: false, dragging: false };
+      let loop = row.scrollWidth / 3;
+      const ro = new ResizeObserver(() => { loop = row.scrollWidth / 3; });
+      ro.observe(row);
+
+      viewport.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') s.hovered = true; }, on);
+      viewport.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') s.hovered = false; }, on);
+
+      // horizontal drag with a fling; a vertical move is left to the page so it scrolls
+      let start: { x: number; y: number; at: number } | null = null;
+      let decided = false;
+      let suppressClick = false;
+      let lastMove = { x: 0, t: 0, v: 0 };
+      viewport.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        start = { x: e.clientX, y: e.clientY, at: s.x };
+        decided = false;
+        lastMove = { x: e.clientX, t: performance.now(), v: 0 };
+      }, on);
+      viewport.addEventListener('pointermove', (e) => {
+        if (!start) return;
+        const dx = e.clientX - start.x, dy = e.clientY - start.y;
+        if (!decided) {
+          if (Math.abs(dy) > 6 && Math.abs(dy) > Math.abs(dx)) { start = null; return; }
+          if (Math.abs(dx) <= 6) return;
+          decided = true;
+          s.dragging = true;
+          s.v = 0;
+          viewport.setPointerCapture(e.pointerId);
+        }
+        s.x = start.at + dx;
+        const now = performance.now();
+        const dt = Math.max(now - lastMove.t, 1) / 1000;
+        lastMove = { x: e.clientX, t: now, v: (e.clientX - lastMove.x) / dt };
+      }, on);
+      const release = () => {
+        if (s.dragging) {
+          s.dragging = false;
+          s.v = Math.max(-1500, Math.min(1500, lastMove.v));
+          // the click that ends a drag must not open a photo; any later click must
+          suppressClick = true;
+          setTimeout(() => { suppressClick = false; }, 0);
+        }
+        start = null;
+      };
+      viewport.addEventListener('pointerup', release, on);
+      viewport.addEventListener('pointercancel', release, on);
+      viewport.addEventListener('click', (e) => { if (suppressClick) { e.preventDefault(); e.stopPropagation(); } }, { ...on, capture: true });
+      viewport.addEventListener('dragstart', (e) => e.preventDefault(), on);
+
+      row.dataset.driftRunning = '';
+      return { row, s, dir, ro, loop: () => loop };
+    });
+
+    const opts = { base: BASE, hoverSlow: HOVER_SLOW, friction: FRICTION };
+    const tick = (_time: number, deltaMs: number) => {
+      if (!onScreen || document.hidden) return;
+      const dt = Math.min(deltaMs, 50) / 1000;
+      for (const r of rows) {
+        Object.assign(r.s, stepDrift(r.s, dt, { ...opts, dir: r.dir }));
+        const w = r.loop();
+        if (w > 0) r.row.style.transform = `translate3d(${wrapOffset(r.s.x, w)}px,0,0)`;
+      }
+    };
+    gsap.ticker.add(tick);
+    (window as W).__driftTickers = ((window as W).__driftTickers ?? 0) + rows.length;
+
+    // scrolling past nudges the rows along, then they ease back to their drift
+    const st = ScrollTrigger.create({
+      trigger: section, start: 'top bottom', end: 'bottom top',
+      onUpdate: (self) => { const b = Math.max(-300, Math.min(300, self.getVelocity() / 10)); for (const r of rows) r.s.boost = b; },
+    });
+
+    return () => {
+      gsap.ticker.remove(tick);
+      (window as W).__driftTickers = ((window as W).__driftTickers ?? rows.length) - rows.length;
+      st.kill();
+      io.disconnect();
+      ctrl.abort();
+      for (const r of rows) { r.ro.disconnect(); r.row.style.transform = ''; delete r.row.dataset.driftRunning; }
+      delete section.dataset.moving;
+    };
+  });
+</script>

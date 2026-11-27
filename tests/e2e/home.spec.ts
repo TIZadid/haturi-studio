@@ -84,3 +84,83 @@ test.describe('home', () => {
     expect(Number(await target.evaluate((n) => getComputedStyle(n).opacity))).toBeGreaterThan(0.9);
   });
 });
+
+test.describe('photo drift', () => {
+  const rowX = (page: import('@playwright/test').Page) =>
+    page.locator('[data-drift-row]').first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+
+  test('rows move on their own', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#bento').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    const a = await rowX(page);
+    await page.waitForTimeout(1000);
+    expect(Math.abs((await rowX(page)) - a)).toBeGreaterThan(5);
+  });
+
+  test('stays still with reduced motion and scrolls by hand instead', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.locator('#bento').scrollIntoViewIfNeeded();
+    const a = await rowX(page);
+    await page.waitForTimeout(1000);
+    expect(await rowX(page)).toBe(a);
+    const viewport = page.locator('[data-drift-viewport]').first();
+    expect(await viewport.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  });
+
+  test('dragging a row does not open a link, a click does', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'mouse drag');
+    await page.goto('/');
+    const tile = page.locator('#bento a[data-bento-tile]').first();
+    await page.locator('#bento').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    const box = (await page.locator('[data-drift-row]').first().boundingBox())!;
+    const y = box.y + box.height / 2;
+    const x = 700;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 220, y, { steps: 10 });
+    await page.mouse.up();
+    await page.waitForTimeout(400);
+    expect(new URL(page.url()).pathname).toBe('/');
+    await page.mouse.click(x, y);
+    await expect(page).toHaveURL(/\/products\//);
+    expect(tile).toBeTruthy();
+  });
+
+  test('a vertical swipe over the drift scrolls the page', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'touch only');
+    await page.goto('/');
+    await page.locator('#bento').scrollIntoViewIfNeeded();
+    const box = (await page.locator('[data-drift-row]').first().boundingBox())!;
+    const before = await page.evaluate(() => scrollY);
+    const cdp = await page.context().newCDPSession(page);
+    const x = 200, y = box.y + box.height / 2;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 10; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - i * 30 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(before + 100);
+  });
+
+  test('does not double up after navigating away and back', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#products a[data-product]').first().click();
+    await expect(page).toHaveURL(/\/products\//);
+    await page.goBack();
+    await page.locator('#bento').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => document.querySelectorAll('[data-drift-running]').length)).toBe(2);
+    expect(await page.evaluate(() => (window as Window & { __driftTickers?: number }).__driftTickers)).toBe(2);
+  });
+});
+
+test('the drift never makes the home page wider than the screen', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#bento').scrollIntoViewIfNeeded();
+  // a row that stretches its grid pushes the header (and its menu button) off the side of a phone
+  for (const vp of await page.locator('[data-drift-viewport]').all()) {
+    expect((await vp.boundingBox())!.width).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
+  }
+});
