@@ -4,7 +4,9 @@ Read this before making changes. The **visual identity changed on 2026-11-30** (
 
 ## The business
 
-Haturi Studio is a small Dhaka-based maker of minimal pieces, made one at a time. It started with wood (teak) and will add other materials: metal mirrors, lamps and more. Keep studio-level copy material-neutral; material claims belong on each product page. "Haturi" means hammer.
+Haturi Studio is a small Dhaka-based maker of minimal pieces, made one at a time. It started with wood (teak) and will add other materials: metal mirrors, lamps and more. Keep studio-level copy material-neutral; material claims belong on each product page. "Haturi" means hammer, but the owner does not want that said on the site.
+
+Pieces are grouped into **families** (`src/config/families.ts`); each product folder is a variant with `family` and `variant` in its frontmatter. The Medal Hanger will get more variations. Helmet Hanger and Lamp are in production and show on the home page as "In the workshop" until they have a folder. Keep the home page about the studio and all its pieces, not one product.
 
 - **Medal Hanger** `HTR—MH` — for runners. Solid teak (Shegun), 14 × 6 in board, two 12 in rails, holds 16+ medals.
 - **Grid Shelf** `HTR—GS` — for collectors. Solid teak (Shegun), 23 × 23 in, 4 × 4 grid, 16 cups, customisable (the only piece where we say so publicly). Older posts call it "Cup Shelf".
@@ -25,8 +27,8 @@ Voice: calm, honest, dry. Short lines. No exclamation marks, no hype, no urgency
 
 The owner asked for a new identity: modern, retro and tactile, with paper, cut-outs and playful interactions. It should still be easy for anyone to use.
 
-- **Logo and hammer animation: unchanged.** Never redraw the mark. Keep the hover strike and the hero intro.
-- **Colours:** palette tokens in `src/styles/tokens.css`. Grounds are bone, buttercream, brass, soot and brick. Cut-out colours are peach, sand, rust, cocoa, moss, pine, mist and ink-blue. The teak `accent-2` ramp stays, because the 3D wood is drawn from it.
+- **Logo and hammer animation: unchanged.** Never redraw the mark. Keep the hover strike and the hero intro. The hero title uses `--mark-ink`, the mark's own brown, so the two match.
+- **Colours:** palette tokens in `src/styles/tokens.css`. Grounds are bone, buttercream, brass, soot and brick (toned a shade darker on 2026-11-30 at the owner's request). Cut-out colours are peach, sand, rust, cocoa, moss, pine, mist and ink-blue. The teak `accent-2` ramp stays, because the 3D wood is drawn from it.
 - **Type:** Bagel Fat One (`--font-display`, wordmarks and big headings), Bricolage Grotesque (headings and body), Space Mono (labels, as `.mono`), Shrikhand (`.script`, small accents only).
 - **Paper:** section grounds get grain from `public/paper-grain.svg`, laid *behind* the content and never over photos. Cards are rounded (`--radius-card`). Shadows come only from `--paper-shadow*`.
 - **Cut-outs:** `src/lib/cutouts.ts` (pure SVG paths), used through `components/paper/` (`Cutout`, `Sunburst`, `Torn`).
@@ -34,7 +36,7 @@ The owner asked for a new identity: modern, retro and tactile, with paper, cut-o
   - draggable hero cut-outs;
   - a hover-list catalogue with a preview (swatch cards on phones);
   - the photo drift;
-  - the paper wall (tap a tile to cut a new shape);
+  - a drifting band of cut-out tiles (decoration only: the owner's pattern references are not a product, so no feature or copy implies they are);
   - the order dial.
 - **3D models stay** (medal hanger and grid shelf), each on a sunburst stage on its product page.
 - **Photos:** never upscale. `Annotated` caps a close-up at its real pixel width. Open gallery strips show the whole photo at 4:5.

@@ -3,6 +3,8 @@ name: Grid Shelf
 code: HTR—GS
 wordmark: Grid Shelf.
 order: 2
+family: grid-shelf
+variant: "4 × 4"
 audience: For collectors
 tagline: Sixteen cups. Each one with its own place.
 hero: ./hero.jpg

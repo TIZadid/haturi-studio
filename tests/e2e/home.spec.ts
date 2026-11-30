@@ -4,7 +4,7 @@ test.describe('home', () => {
   test('sections appear in the handoff order', async ({ page }) => {
     await page.goto('/');
     const ids = await page.locator('main section[id]').evaluateAll((s) => s.map((n) => n.id));
-    expect(ids).toEqual(['top', 'products', 'bento', 'problem', 'craft', 'wall', 'order']);
+    expect(ids).toEqual(['top', 'products', 'bento', 'problem', 'craft', 'order']);
   });
 
   test('one product row per product folder, linking to its page', async ({ page }) => {
@@ -18,7 +18,7 @@ test.describe('home', () => {
 
   test('craft section has the title and the pencil drawing', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('#craft h2')).toHaveText('Haturi means hammer.');
+    await expect(page.locator('#craft h2')).toHaveText('Made by hand.');
     await expect(page.locator('#craft img[alt*="drawing"]')).toHaveCount(1);
   });
 

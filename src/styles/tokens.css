@@ -4,12 +4,12 @@
    for the system's look — retune it here and see readme.md. */
 
 :root {
-  --color-bg: #f6f1e4;
+  --color-bg: #ebe2cd;
   --color-surface: #f2f2f2;
-  --color-text: #3a332b;
+  --color-text: #2f2923;
   --color-accent: #8f8f90;
   --color-accent-2: #b08c5e;
-  --color-cream: #f0ebdc;
+  --color-cream: #e3d8bf;
   --color-divider: color-mix(in srgb, #474749 16%, transparent);
 
   /* Tonal ramps — generated in OKLCH on one shared lightness scale, so the
@@ -75,13 +75,14 @@
    The accent-2 ramp above stays: it is the teak, and the 3D wood is drawn from it. */
 :root {
   /* grounds */
-  --bone: #f0ebdc;        /* bleached bone dry: the paper */
-  --butter: #e3cfa6;      /* real buttercream */
+  --bone: #e3d8bf;        /* bone, a shade toasted: the paper */
+  --butter: #d9c08f;      /* real buttercream */
   --butter-deep: #c9a77a;
   --brass: #8c6a2e;       /* aged brass fixture */
   --brass-bright: #b8893c;
   --soot: #1e1b17;        /* warm charcoal soot */
   --soot-2: #2b2620;
+  --mark-ink: #2b1d12;    /* the hammer mark's own brown, sampled from mark-dark.png */
   --brick: #8e3a26;       /* deep red */
   --wine: #5a1f1a;
 
@@ -110,7 +111,7 @@
   --card-border: rgba(30, 27, 23, 0.12);
   --scrim: rgba(30, 27, 23, 0.42);
   --scrim-light: rgba(30, 27, 23, 0.12);
-  --bar-light: rgba(240, 235, 220, 0.92);
+  --bar-light: rgba(232, 222, 200, 0.94);
   --bar-dark: rgba(30, 27, 23, 0.92);
 
   /* paper sitting on paper: soft, warm, never black */

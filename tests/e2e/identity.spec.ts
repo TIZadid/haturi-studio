@@ -2,16 +2,30 @@ import { expect, test } from '@playwright/test';
 
 // the 2026-11-30 identity: the playful parts of the home page
 test.describe('home interactions', () => {
-  test('tapping a wall tile cuts a new shape, and shuffle re-cuts them all', async ({ page }) => {
+  test('pieces are grouped by family, with kinds still in the workshop shown but not linked', async ({ page }) => {
     await page.goto('/');
-    const tile = page.locator('[data-wall] [data-tile]').first();
-    await tile.scrollIntoViewIfNeeded();
-    const before = await tile.locator('path').getAttribute('d');
-    await tile.click();
-    await expect.poll(() => tile.locator('path').getAttribute('d')).not.toBe(before);
-    await expect(page.locator('[data-wall-count]')).toHaveText('1');
-    await page.locator('[data-wall-shuffle]').click();
-    await expect(page.locator('[data-wall-count]')).toHaveText('13');
+    const fam = (id: string) => page.locator(`#products [data-family="${id}"]`);
+    await expect(fam('medal-hanger')).toHaveAttribute('href', '/products/medal-hanger');
+    await expect(page.locator('#products a[data-product][href="/products/medal-hanger"]')).toHaveText('Two-rail');
+    for (const id of ['helmet-hanger', 'lamp']) {
+      await expect(fam(id)).toBeAttached();
+      expect(await fam(id).evaluate((n) => n.tagName)).toBe('DIV');
+    }
+    await expect(page.locator('#products .row--workshop')).toHaveCount(2);
+    await expect(page.locator('#products .tag').first()).toContainText('in the workshop');
+    // the cut-out pattern is decoration on the page, not a feature that looks like a product
+    await expect(page.locator('[data-wall]')).toHaveCount(0);
+    await expect(page.locator('[data-band]')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  test('the footer handle is spelled out, with no @ that reads as an a', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('footer .handle')).toHaveText('Instagram / haturistudio');
+  });
+
+  test('the hero title is in the same ink as the hammer mark', async ({ page }) => {
+    await page.goto('/');
+    expect(await page.locator('#top h1').evaluate((n) => getComputedStyle(n).color)).toBe('rgb(43, 29, 18)');
   });
 
   test('the order dial turns with its arrows and numbers', async ({ page }) => {
@@ -32,7 +46,7 @@ test.describe('home interactions', () => {
   test('hovering a piece in the list shows its photo in the preview', async ({ page, isMobile }) => {
     test.skip(isMobile, 'the preview is a desktop feature; phones show swatch cards');
     await page.goto('/');
-    const rows = page.locator('#products [data-product]');
+    const rows = page.locator('#products [data-family]');
     await rows.nth(1).scrollIntoViewIfNeeded();
     await rows.nth(1).hover();
     await expect(rows.nth(1)).toHaveAttribute('aria-current', 'true');

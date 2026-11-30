@@ -26,7 +26,7 @@ const scraps: [CutoutName, string, number, number, number, number][] = [
   </div>
 
   <div class="hero__block" data-hero-block>
-    <Image src={mark} alt="" width={64} class="hero__mark hammer" data-hero-mark />
+    <Image src={mark} alt="" width={160} class="hero__mark hammer" data-hero-mark />
     <h1 class="h-hero" aria-label="Haturi Studio">
       {lines.map((line) => (
         <span class="line" aria-hidden="true">{[...line].map((c) => <span class="char" data-hero-char>{c}</span>)}</span>
@@ -59,8 +59,9 @@ const scraps: [CutoutName, string, number, number, number, number][] = [
   .scrap[data-held] { cursor: grabbing; scale: 1.15; z-index: 5; }
 
   .hero__block { position: relative; z-index: 2; display: grid; justify-items: center; gap: var(--space-4); text-align: center; pointer-events: none; }
-  .hero__mark { height: 60px; width: auto; pointer-events: auto; }
-  h1 { display: grid; justify-items: center; color: var(--soot); }
+  .hero__mark { height: clamp(76px, 9vw, 104px); width: auto; pointer-events: auto; }
+  /* the title is set in the mark's own ink, so the hammer and the name read as one */
+  h1 { display: grid; justify-items: center; color: var(--mark-ink); }
   .line { display: block; overflow: hidden; padding: 0.04em 0.06em 0.1em; }
   .char { display: inline-block; }
   .hero__script { font-size: clamp(26px, 3vw, 44px); color: var(--brick); rotate: -4deg; margin-top: calc(-1 * var(--space-4)); }

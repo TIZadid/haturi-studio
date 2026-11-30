@@ -1,0 +1,29 @@
+---
+// A strip of paper cut-out tiles between sections: pattern as decoration, not a feature.
+// Two copies side by side so the slow drift loops without a seam.
+import { CUTOUTS, cutout, TILE_PAIRS } from '../lib/cutouts';
+const tiles = Array.from({ length: 12 }, (_, i) => ({ shape: CUTOUTS[(i * 4) % CUTOUTS.length], pair: TILE_PAIRS[i % TILE_PAIRS.length], turn: ((i * 37) % 4) * 90 }));
+---
+<div class="band" data-ground="white" aria-hidden="true" data-band>
+  <div class="band__track">
+    {[0, 1].map(() => tiles.map((t) => (
+      <span class="band__tile" style={`--g:var(${t.pair[0]});--s:var(${t.pair[1]});--turn:${t.turn}deg`}>
+        <svg viewBox="0 0 100 100"><path d={cutout(t.shape)} /></svg>
+      </span>
+    )))}
+  </div>
+</div>
+<style>
+  .band { overflow: clip; padding-block: var(--space-8); }
+  .band__track { display: flex; gap: var(--space-3); width: max-content; animation: band-drift 90s linear infinite; }
+  .band:hover .band__track { animation-play-state: paused; }
+  .band__tile { display: grid; place-items: center; width: clamp(96px, 11vw, 150px); aspect-ratio: 1; padding: 14px; border-radius: 16px; background: var(--g); box-shadow: var(--paper-shadow); transition: rotate 0.4s var(--ease-spring), scale 0.4s var(--ease-spring); }
+  .band__tile:nth-child(3n + 1) { rotate: -2deg; }
+  .band__tile:nth-child(3n + 2) { rotate: 1.5deg; }
+  .band__tile:hover { rotate: 0deg; scale: 1.06; }
+  .band__tile svg { width: 100%; overflow: visible; rotate: var(--turn); transition: rotate 0.8s var(--ease-spring); }
+  .band__tile:hover svg { rotate: calc(var(--turn) + 90deg); }
+  .band__tile path { fill: var(--s); }
+  @keyframes band-drift { to { translate: -50% 0; } }
+  @media (prefers-reduced-motion: reduce) { .band__track { animation: none; } }
+</style>

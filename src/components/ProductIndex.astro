@@ -1,41 +1,66 @@
 ---
 import { Picture } from 'astro:assets';
 import { getProducts } from '../lib/products';
+import { groupFamilies } from '../lib/families';
+import { FAMILIES } from '../config/families';
 import { pad2 } from '../lib/format';
 import Cutout from './paper/Cutout.astro';
 import type { CutoutName } from '../lib/cutouts';
-const products = await getProducts();
-// each piece gets its own swatch colour and cut-out, repeating if more pieces arrive
-const swatches: [ground: string, ink: string, shape: CutoutName][] = [['--butter', '--soot', 'blossom'], ['--sand', '--cocoa', 'frond'], ['--mist', '--ink-blue', 'leaf'], ['--peach', '--wine', 'berries']];
+// every kind of piece, with its variants under it; kinds still being made show as "in the workshop"
+const families = groupFamilies(FAMILIES, await getProducts());
+const made = families.filter((f) => !f.inWorkshop).length;
+const workshop = families.length - made;
+// each family gets its own swatch colour and cut-out, repeating if more arrive
+const swatches: [ground: string, ink: string, shape: CutoutName][] = [['--butter', '--soot', 'blossom'], ['--sand', '--cocoa', 'frond'], ['--mist', '--ink-blue', 'leaf'], ['--peach', '--wine', 'berries'], ['--moss', '--bone', 'sprig']];
 ---
 <section id="products" class="section pieces" data-ground="white" data-pieces>
   <div class="wrap">
     <div class="pieces__head">
-      <span class="tag" data-reveal>The pieces / {pad2(products.length)} made</span>
+      <span class="tag" data-reveal>The pieces / {pad2(made)} made{workshop > 0 && ` / ${pad2(workshop)} in the workshop`}</span>
       <h2 class="h-section" data-reveal>Pick a piece<span class="dot">.</span></h2>
       <p class="pieces__hint mono label" data-reveal>Hover a name to see it. Click to open it.</p>
     </div>
 
     <div class="pieces__body">
       <ol class="pieces__list" role="list">
-        {products.map((p, i) => {
+        {families.map((f, i) => {
           const [ground, ink, shape] = swatches[i % swatches.length];
-          return (
-            <li class="row" style={`--sw:var(${ground});--ink:var(${ink})`} data-piece={i}>
-              <a href={`/products/${p.id}`} class="row__link" data-product data-cursor="VIEW" aria-current={i === 0 ? 'true' : undefined}>
+          const first = f.variants[0];
+          const code = first?.data.code;
+          const body = (
+            <>
                 {/* the swatch: the whole card on phones, just the coloured chip on desktop */}
                 <span class="row__photo">
-                  <Picture src={p.data.hero} alt={p.data.heroAlt} widths={[480, 760, 1100]} sizes="(min-width: 900px) 1px, 92vw" formats={['avif', 'webp']} />
+                  {first
+                    ? <Picture src={first.data.hero} alt={first.data.heroAlt} widths={[480, 760, 1100]} sizes="(min-width: 900px) 1px, 92vw" formats={['avif', 'webp']} />
+                    : <Cutout name={shape} color={ink} class="row__art" />}
                 </span>
                 <span class="row__band">
                   <span class="row__num mono">{pad2(i + 1)}</span>
-                  <span class="row__name">{p.data.name}</span>
-                  <span class="row__meta mono">{p.data.code} / {p.data.audience}</span>
-                  <span class="row__arrow" aria-hidden="true">→</span>
+                  <span class="row__name">{f.name}</span>
+                  <span class="row__meta mono">{code ? `${code} / ` : ''}{f.audience}</span>
+                  <span class="row__arrow" aria-hidden="true">{first ? '→' : ''}</span>
                   <Cutout name={shape} color={ink} class="row__cut" />
                 </span>
-              </a>
-              <p class="row__tagline">{p.data.tagline}{p.data.status === 'soon' ? ' Coming soon.' : ''}</p>
+            </>
+          );
+          return (
+            <li class:list={['row', { 'row--workshop': f.inWorkshop }]} style={`--sw:var(${ground});--ink:var(${ink})`} data-piece={i}>
+              {first
+                ? <a href={`/products/${first.id}`} class="row__link" data-family={f.id} data-cursor="VIEW" aria-current={i === 0 ? 'true' : undefined}>{body}</a>
+                : <div class="row__link" data-family={f.id} aria-current={i === 0 ? 'true' : undefined}>{body}</div>}
+              <div class="row__foot">
+                <p class="row__tagline">{f.line}</p>
+                {f.inWorkshop
+                  ? <span class="tag row__soon">In the workshop</span>
+                  : (
+                    <ul class="row__variants" role="list" aria-label={`${f.name} variations`}>
+                      {f.variants.map((v) => (
+                        <li><a class="chip mono" href={`/products/${v.id}`} data-product data-cursor="VIEW">{v.data.variant ?? v.data.name}{v.data.status === 'soon' ? ' / soon' : ''}</a></li>
+                      ))}
+                    </ul>
+                  )}
+              </div>
             </li>
           );
         })}
@@ -43,15 +68,23 @@ const swatches: [ground: string, ink: string, shape: CutoutName][] = [['--butter
 
       {/* desktop: one large preview that changes as you move down the list */}
       <div class="preview" data-preview aria-hidden="true">
-        {products.map((p, i) => (
-          <figure class="preview__card" data-preview-card={i} data-on={i === 0 ? '' : undefined}>
-            <Picture src={p.data.hero} alt="" widths={[600, 900, 1300]} sizes="(min-width: 900px) 38vw, 1px" formats={['avif', 'webp']} />
-            <figcaption>
-              <span class="tag tag--solid">{p.data.code}</span>
-              <ul class="preview__specs" role="list">{p.data.specs.slice(0, 3).map((s) => <li class="mono"><span>{s.label}</span><b>{s.value}</b></li>)}</ul>
-            </figcaption>
-          </figure>
-        ))}
+        {families.map((f, i) => {
+          const [ground, ink, shape] = swatches[i % swatches.length];
+          const first = f.variants[0];
+          return (
+            <figure class:list={['preview__card', { 'preview__card--paper': !first }]} style={`--sw:var(${ground});--ink:var(${ink})`} data-preview-card={i} data-on={i === 0 ? '' : undefined}>
+              {first
+                ? <Picture src={first.data.hero} alt="" widths={[600, 900, 1300]} sizes="(min-width: 900px) 38vw, 1px" formats={['avif', 'webp']} />
+                : <Cutout name={shape} color={ink} class="preview__art" />}
+              <figcaption>
+                <span class="tag tag--solid">{first ? first.data.code : 'In the workshop'}</span>
+                {first
+                  ? <ul class="preview__specs" role="list">{first.data.specs.slice(0, 3).map((s) => <li class="mono"><span>{s.label}</span><b>{s.value}</b></li>)}</ul>
+                  : <p class="preview__note mono">In the workshop now. Ask us about it in a DM.</p>}
+              </figcaption>
+            </figure>
+          );
+        })}
       </div>
     </div>
   </div>
@@ -61,13 +94,15 @@ const swatches: [ground: string, ink: string, shape: CutoutName][] = [['--butter
   .pieces__head { display: grid; gap: var(--space-4); justify-items: start; margin-bottom: var(--space-12); }
   .dot { color: var(--brick); }
   .pieces__body { display: grid; gap: var(--space-8); }
-  .pieces__list { list-style: none; display: grid; gap: var(--space-6); }
+  .pieces__list { list-style: none; display: grid; gap: var(--space-8); }
 
-  /* phones: a paint swatch per piece */
+  /* phones: a paint swatch per family */
   .row__link { display: grid; overflow: clip; border-radius: var(--radius-card); background: var(--sw); color: var(--ink); box-shadow: var(--paper-shadow); transition: translate 0.4s var(--ease-spring), box-shadow 0.4s; }
-  .row__link:hover { color: var(--ink); translate: 0 -4px; box-shadow: var(--paper-shadow-lift); }
-  .row__photo { display: block; aspect-ratio: 4 / 5; overflow: clip; }
+  a.row__link:hover { color: var(--ink); translate: 0 -4px; box-shadow: var(--paper-shadow-lift); }
+  .row__photo { display: grid; place-items: center; aspect-ratio: 4 / 5; overflow: clip; }
   .row__photo :global(picture), .row__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .row--workshop .row__photo { aspect-ratio: 4 / 3; }
+  .row__photo :global(.row__art) { width: 46%; rotate: -8deg; }
   .row__band { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 2px var(--space-3); padding: var(--space-4) var(--space-4) var(--space-6); overflow: clip; }
   .row__num { color: inherit; opacity: 0.7; }
   .row__name { font-family: var(--font-display); font-size: clamp(30px, 8vw, 44px); line-height: 1; letter-spacing: -0.01em; }
@@ -75,7 +110,12 @@ const swatches: [ground: string, ink: string, shape: CutoutName][] = [['--butter
   .row__meta { grid-column: 2 / 4; opacity: 0.8; }
   .row__cut { position: absolute; right: -14px; bottom: -22px; width: 96px; opacity: 0.25; z-index: -1; transition: rotate 0.8s var(--ease-spring); }
   .row__link:hover .row__cut { rotate: 40deg; }
-  .row__tagline { margin-top: var(--space-3); padding-inline: var(--space-2); max-width: 44ch; }
+  .row__foot { display: grid; gap: var(--space-3); justify-items: start; margin-top: var(--space-3); padding-inline: var(--space-2); }
+  .row__tagline { max-width: 44ch; }
+  .row__variants { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .chip { display: inline-block; padding: 6px 14px; border-radius: var(--radius-pill); border: 1px solid var(--hairline); color: var(--soot); transition: background 0.2s, color 0.2s, border-color 0.2s; }
+  .chip:hover, .chip:focus-visible { background: var(--soot); border-color: var(--soot); color: var(--bone); }
+  .row__soon { color: var(--brass); }
   .preview { display: none; }
 
   @media (min-width: 900px) {
@@ -83,10 +123,11 @@ const swatches: [ground: string, ink: string, shape: CutoutName][] = [['--butter
     .pieces__list { gap: 0; border-top: 1px solid var(--hairline); }
     .row { border-bottom: 1px solid var(--hairline); }
     .row__link { background: none; box-shadow: none; border-radius: 0; color: var(--soot); overflow: visible; }
-    .row__link:hover { translate: none; box-shadow: none; color: var(--soot); }
+    a.row__link:hover { translate: none; box-shadow: none; color: var(--soot); }
     .row__photo { display: none; }
     .row__band { grid-template-columns: 64px 1fr auto; padding: var(--space-6) 0 var(--space-2); overflow: visible; }
     .row__name { font-size: clamp(44px, 5.4vw, 92px); transition: translate 0.5s var(--ease-spring), color 0.3s; }
+    .row--workshop .row__name { color: color-mix(in oklab, var(--soot) 55%, transparent); }
     .row__meta { grid-column: 2 / 3; }
     .row__arrow { font-size: 40px; opacity: 0.25; }
     .row__cut { right: auto; left: -8px; bottom: auto; top: 18px; width: 48px; opacity: 0; z-index: 0; rotate: -30deg; scale: 0.4; transition: opacity 0.3s, scale 0.5s var(--ease-spring), rotate 0.6s var(--ease-spring); }
@@ -95,7 +136,8 @@ const swatches: [ground: string, ink: string, shape: CutoutName][] = [['--butter
     .row__link[aria-current='true'] .row__arrow { opacity: 1; translate: 8px 0; color: var(--brick); }
     .row__link[aria-current='true'] .row__cut { opacity: 1; scale: 1; rotate: 0deg; }
     .row__link[aria-current='true'] .row__num { opacity: 0; }
-    .row__tagline { padding: 0 0 var(--space-6) 64px; color: var(--color-text); }
+    .row__foot { grid-template-columns: 1fr auto; align-items: center; padding: 0 0 var(--space-6) 64px; margin: 0; }
+    .row__tagline { color: var(--color-text); }
 
     .preview { display: grid; position: sticky; top: calc(var(--header-h) + var(--space-6)); }
     .preview__card { grid-area: 1 / 1; position: relative; overflow: clip; border-radius: var(--radius-card); aspect-ratio: 4 / 5; box-shadow: var(--paper-shadow); clip-path: inset(0 0 100% 0 round var(--radius-card)); transition: clip-path 0.7s var(--ease-out); }
@@ -103,8 +145,12 @@ const swatches: [ground: string, ink: string, shape: CutoutName][] = [['--butter
     .preview__card :global(picture), .preview__card :global(img) { width: 100%; height: 100%; object-fit: cover; }
     .preview__card :global(img) { scale: 1.08; transition: scale 1.2s var(--ease-out); }
     .preview__card[data-on] :global(img) { scale: 1; }
+    .preview__card--paper { display: grid; place-items: center; background: var(--sw); }
+    .preview__card--paper :global(.preview__art) { width: 52%; rotate: -10deg; transition: rotate 1.2s var(--ease-spring); }
+    .preview__card--paper[data-on] :global(.preview__art) { rotate: 6deg; }
     .preview__card figcaption { position: absolute; inset: auto var(--space-4) var(--space-4); display: flex; justify-content: space-between; align-items: end; gap: var(--space-4); }
-    .preview__specs { list-style: none; display: grid; gap: 4px; padding: var(--space-3) var(--space-4); border-radius: 14px; background: var(--bar-light); }
+    .preview__specs, .preview__note { list-style: none; display: grid; gap: 4px; padding: var(--space-3) var(--space-4); border-radius: 14px; background: var(--bar-light); }
+    .preview__note { font-size: 11px; color: var(--soot); max-width: 24ch; }
     .preview__specs li { display: flex; gap: var(--space-3); justify-content: space-between; font-size: 11px; }
     .preview__specs b { font-weight: 700; color: var(--soot); }
   }
@@ -119,13 +165,13 @@ const swatches: [ground: string, ink: string, shape: CutoutName][] = [['--butter
     const rows = [...section.querySelectorAll<HTMLElement>('[data-piece]')];
     const cards = [...section.querySelectorAll<HTMLElement>('[data-preview-card]')];
     const show = (i: number) => {
-      rows.forEach((r, j) => r.querySelector('a')!.setAttribute('aria-current', String(i === j)));
+      rows.forEach((r, j) => r.querySelector('[data-family]')!.setAttribute('aria-current', String(i === j)));
       cards.forEach((c, j) => c.toggleAttribute('data-on', i === j));
     };
     rows.forEach((r, i) => {
-      const a = r.querySelector('a')!;
-      a.addEventListener('pointerenter', () => show(i), { signal: ctrl.signal });
-      a.addEventListener('focus', () => show(i), { signal: ctrl.signal });
+      // hovering anywhere on the family (name or its variation chips) shows it
+      r.addEventListener('pointerenter', () => show(i), { signal: ctrl.signal });
+      r.addEventListener('focusin', () => show(i), { signal: ctrl.signal });
     });
     return () => ctrl.abort();
   });

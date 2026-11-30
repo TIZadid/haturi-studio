@@ -14,6 +14,10 @@ export function productSchema<I extends z.ZodTypeAny>(image: () => I) {
     tagline: z.string().min(1),
     status: z.enum(['available', 'soon']).default('available'),
     category: z.string().optional(),
+    // the kind of piece this is a variant of (an id in src/config/families.ts); defaults to the folder name
+    family: z.string().optional(),
+    // short name of this variant within its family, e.g. "Two-rail"
+    variant: z.string().optional(),
     // short line shown on the card and product page, e.g. that a piece can be customised
     note: z.string().optional(),
     hero: image(),
