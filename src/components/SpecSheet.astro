@@ -14,9 +14,22 @@ const photo = data.gallery[0] ?? { src: data.hero, alt: data.heroAlt };
       <span class="tag">{data.code} / Spec sheet</span>
       <h2 class="h-section">{data.name}</h2>
       <div class="sheet__body"><slot /></div>
-      <dl class="specs">
-        {data.specs.map((s, i) => (<div class="specs__row" data-reveal style={`--sw:var(${["--butter", "--sand", "--peach", "--mist", "--bone", "--butter-deep"][i % 6]})`}><dt class="mono">{s.label}</dt><dd>{s.value}</dd></div>))}
-      </dl>
+      <div class="spec-card" data-reveal>
+        <div class="spec-card__head">
+          <span class="mono">{data.code}</span>
+          <span class="spec-card__title">Spec sheet</span>
+          <span class="mono">{data.audience}</span>
+        </div>
+        <dl class="specs">
+          {data.specs.map((s) => (
+            <div class="specs__row"><dt class="mono">{s.label}</dt><span class="specs__lead" aria-hidden="true"></span><dd>{s.value}</dd></div>
+          ))}
+        </dl>
+        <div class="spec-card__foot">
+          <span class="spec-card__studio">Haturi Studio</span>
+          <span class="script">made by hand</span>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -25,16 +38,31 @@ const photo = data.gallery[0] ?? { src: data.hero, alt: data.heroAlt };
   .sheet__photo :global(img) { aspect-ratio: 4 / 5; object-fit: cover; width: 100%; border-radius: var(--radius-card); box-shadow: var(--paper-shadow); }
   .sheet__col { display: grid; gap: var(--space-6); align-content: start; }
   .sheet__body :global(p) { max-width: 38ch; }
-  /* specs as a stack of paint swatches, each one lifting when you point at it */
-  .specs { display: grid; gap: var(--space-2); }
-  .specs__row {
-    display: grid; grid-template-columns: 10ch 1fr; align-items: baseline; gap: var(--space-4);
-    padding: var(--space-4) var(--space-6); border-radius: 14px; background: var(--sw); box-shadow: var(--paper-shadow);
-    transition: translate 0.4s var(--ease-spring), rotate 0.4s var(--ease-spring);
+  /* a printed label: a red band, menu-style rows with dotted leaders, and a ticket notch above the foot */
+  .spec-card { position: relative; max-width: 560px; border-radius: var(--radius-card); background: var(--label-paper); box-shadow: var(--paper-shadow); overflow: clip; rotate: -0.6deg; transition: rotate 0.5s var(--ease-spring); }
+  .spec-card:hover { rotate: 0deg; }
+  .spec-card__head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-6); background: var(--brick); color: var(--bone); }
+  .spec-card__head .mono { color: var(--butter); }
+  .spec-card__head .mono:last-child { justify-self: end; }
+  .spec-card__title { font-family: var(--font-display); font-size: clamp(22px, 2vw + 10px, 30px); line-height: 1; color: var(--bone); }
+  .specs { display: grid; padding: var(--space-4) var(--space-6) var(--space-2); }
+  .specs__row { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: var(--space-3); padding-block: var(--space-3); }
+  .specs dt { color: var(--color-ink-label); }
+  .specs__lead { border-bottom: 2px dotted color-mix(in oklab, var(--soot) 30%, transparent); translate: 0 -4px; min-width: var(--space-4); }
+  .specs dd { color: var(--soot); font-family: var(--font-heading); font-weight: 750; font-size: clamp(17px, 0.8vw + 12px, 21px); line-height: 1.25; text-align: right; }
+  .spec-card__foot { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); padding: var(--space-4) var(--space-6) var(--space-6); border-top: 2px dashed color-mix(in oklab, var(--soot) 22%, transparent); }
+  /* the notches: two half-circles bitten out where the ticket would tear */
+  .spec-card__foot::before, .spec-card__foot::after { content: ''; position: absolute; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: var(--bone); }
+  .spec-card__foot::before { left: -12px; }
+  .spec-card__foot::after { right: -12px; }
+  .spec-card__studio { font-family: var(--font-display); font-size: 22px; color: var(--soot); }
+  .spec-card__foot .script { color: var(--brick); font-size: 24px; rotate: -4deg; }
+  @media (max-width: 480px) {
+    .spec-card__head { grid-template-columns: 1fr auto; }
+    .spec-card__head .mono:last-child { display: none; }
+    .specs { padding-inline: var(--space-4); }
+    .spec-card__foot { padding-inline: var(--space-4); }
   }
-  .specs__row:hover { translate: 6px 0; rotate: -0.6deg; }
-  .specs dt { color: var(--soot); opacity: 0.7; }
-  .specs dd { color: var(--soot); font-family: var(--font-heading); font-weight: 700; font-size: clamp(18px, 1vw + 12px, 22px); line-height: 1.2; }
   @media (min-width: 900px) {
     .sheet { grid-template-columns: 5fr 6fr; }
     .sheet__col { padding-left: var(--space-8); }

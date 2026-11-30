@@ -74,3 +74,27 @@ test.describe('home interactions', () => {
     expect(top).toBeTruthy();
   });
 });
+
+test.describe('on the bench', () => {
+  test('tools are laid out around the mark, and a hovered tool says what it is', async ({ page, isMobile }) => {
+    await page.goto('/');
+    const board = page.locator('[data-board]');
+    await board.scrollIntoViewIfNeeded();
+    await expect(page.locator('#bench h2')).toHaveText('Haturi');
+    await expect(board.locator('[data-tool]')).toHaveCount(11);
+    // every tool stays on the board (no sideways scroll on phones)
+    const b = (await board.boundingBox())!;
+    for (const t of await board.locator('[data-tool] svg').all()) {
+      const r = (await t.boundingBox())!;
+      expect(r.x).toBeGreaterThanOrEqual(b.x - 2);
+      expect(r.x + r.width).toBeLessThanOrEqual(b.x + b.width + 2);
+    }
+    if (isMobile) return;
+    await board.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(1500);
+    const hammer = board.locator('[data-tool="8"]');
+    await hammer.hover();
+    await expect(hammer.locator('.tool__name')).toHaveCSS('opacity', '1');
+    await expect(hammer.locator('.tool__name')).toHaveText('Claw hammer');
+  });
+});

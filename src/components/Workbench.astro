@@ -1,0 +1,170 @@
+---
+// "On the bench": a knolling flat-lay. Workshop tools, drawn flat in the palette, laid square around
+// the studio mark on a red ground. They arrive scattered and straighten as the board scrolls in.
+import { Image } from 'astro:assets';
+import mark from '../assets/brand/mark-cream.png';
+
+// saw teeth along the blade's lower edge, from (64,70) to (290,42)
+const teeth = Array.from({ length: 23 }, (_, i) => {
+  const t0 = i / 23, t1 = (i + 0.5) / 23, t2 = (i + 1) / 23;
+  const x = (t: number) => 64 + (290 - 64) * t, y = (t: number) => 70 - 28 * t;
+  return `${x(t0).toFixed(1)},${y(t0).toFixed(1)} ${x(t1).toFixed(1)},${(y(t1) + 6).toFixed(1)} ${x(t2).toFixed(1)},${y(t2).toFixed(1)}`;
+}).join(' ');
+const ticks = Array.from({ length: 39 }, (_, i) => 4 + i * 8);
+
+// [name, desktop x y w turn, phone x y w turn] (percent of the board; turn in degrees)
+type Spot = [x: number, y: number, w: number, r: number];
+const tools: { id: string; name: string; d: Spot; m: Spot }[] = [
+  { id: 'saw', name: 'Hand saw', d: [3, 5, 25, 0], m: [4, 2, 58, 0] },
+  { id: 'chisel', name: 'Chisel', d: [4, 29, 17, 0], m: [4, 12, 44, 0] },
+  { id: 'square', name: 'Try square', d: [5, 47, 12, 0], m: [54, 12, 18, 0] },
+  { id: 'hooks', name: 'Brass hooks', d: [22, 46, 5, 0], m: [80, 13, 12, 0] },
+  { id: 'screws', name: 'Screws', d: [20, 70, 8, 0], m: [76, 4, 18, 0] },
+  { id: 'rule', name: 'Folding rule', d: [4, 86, 30, 0], m: [4, 94, 66, 0] },
+  { id: 'pencil', name: 'Pencil', d: [38, 90, 22, 0], m: [4, 87.5, 50, 0] },
+  { id: 'tape', name: 'Tape', d: [66, 5, 9, 0], m: [73, 89, 17, 0] },
+  { id: 'hammer', name: 'Claw hammer', d: [79, 6, 7, 0], m: [60, 72, 9, 0] },
+  { id: 'mallet', name: 'Mallet', d: [90, 30, 6, 0], m: [84, 71, 10, 0] },
+  { id: 'paper', name: 'Sandpaper', d: [80, 66, 10, 0], m: [6, 73, 18, 0] },
+];
+const spot = (k: 'd' | 'm', s: Spot) => `--${k}x:${s[0]}%;--${k}y:${s[1]}%;--${k}w:${s[2]}%;--${k}r:${s[3]}deg`;
+---
+<section id="bench" class="bench" data-ground="brick" data-bench aria-labelledby="bench-title">
+  <div class="wrap">
+    <div class="board" data-board>
+      <div class="lockup">
+        <span class="lockup__top mono">★ Dhaka ★</span>
+        <Image src={mark} alt="" width={160} class="lockup__mark hammer" />
+        <h2 id="bench-title" class="lockup__name">Haturi</h2>
+        <span class="lockup__studio mono">Studio</span>
+        <span class="lockup__script script">made by hand</span>
+        <div class="lockup__badges" aria-hidden="true">
+          <span class="badge badge--diamond"><span class="mono">HTR</span></span>
+          <span class="badge badge--oval mono">One at a time</span>
+          <span class="badge badge--diamond"><span class="mono">★</span></span>
+        </div>
+      </div>
+
+      {tools.map((t, i) => (
+        <figure class="tool" data-tool={i} style={`${spot('d', t.d)};${spot('m', t.m)}`} aria-hidden="true">
+          {t.id === 'saw' && (
+            <svg viewBox="0 0 300 80"><path class="s" d="M60 12 L292 28 L290 42 L64 70 Z" /><polyline class="s" points={teeth} /><path class="t" fill-rule="evenodd" d="M0 16 Q0 4 12 4 L68 4 L68 76 L12 76 Q0 76 0 64 Z M18 22 h28 a8 8 0 0 1 8 8 v20 a8 8 0 0 1 -8 8 h-28 a8 8 0 0 1 -8 -8 v-20 a8 8 0 0 1 8 -8 Z" /><circle class="b" cx="60" cy="16" r="4" /><circle class="b" cx="60" cy="64" r="4" /></svg>
+          )}
+          {t.id === 'chisel' && (
+            <svg viewBox="0 0 220 40"><rect class="t" x="0" y="4" width="112" height="32" rx="15" /><rect class="b" x="108" y="7" width="14" height="26" rx="2" /><path class="s" d="M122 11 L208 13 L220 20 L208 27 L122 29 Z" /></svg>
+          )}
+          {t.id === 'square' && (
+            <svg viewBox="0 0 140 140"><rect class="s" x="26" y="8" width="114" height="18" /><rect class="t" x="0" y="0" width="30" height="140" rx="3" /><circle class="b" cx="15" cy="12" r="3.5" /><circle class="b" cx="15" cy="30" r="3.5" /></svg>
+          )}
+          {t.id === 'hooks' && (
+            <svg viewBox="0 0 60 120">{[0, 56].map((y) => (<g transform={`translate(0 ${y})`}><path class="hook" d="M16 14 v26 a12 12 0 0 0 24 0 v-6" /><circle class="b" cx="16" cy="12" r="9" /><circle class="k" cx="16" cy="12" r="2.5" /></g>))}</svg>
+          )}
+          {t.id === 'screws' && (
+            <svg viewBox="0 0 100 70">{[0, 1, 2, 3].map((n) => (<g transform={`translate(${8 + n * 24} ${n % 2 ? 10 : 2})`}><circle class="s" cx="6" cy="6" r="6" /><path class="sd" d="M2 6 h8" /><path class="s" d="M3.5 11 h5 l-0.5 40 l-2 6 l-2 -6 Z" /></g>))}</svg>
+          )}
+          {t.id === 'rule' && (
+            <svg viewBox="0 0 320 36"><rect class="c" x="0" y="4" width="320" height="28" rx="2" />{[80, 160, 240].map((x) => <path class="kline" d={`M${x} 4 v28`} />)}{ticks.map((x, j) => <path class="kline" d={`M${x} 4 v${j % 5 === 0 ? 10 : 5}`} />)}{[80, 160, 240].map((x) => <circle class="b" cx={x} cy="25" r="3" />)}</svg>
+          )}
+          {t.id === 'pencil' && (
+            <svg viewBox="0 0 240 26"><rect class="p" x="0" y="3" width="200" height="20" rx="2" /><path class="t2" d="M200 3 L232 12 L232 14 L200 23 Z" /><path class="k" d="M226 10.5 L240 13 L226 15.5 Z" /><path class="kline" d="M0 13 h200" style="opacity:.25" /></svg>
+          )}
+          {t.id === 'tape' && (
+            <svg viewBox="0 0 120 100"><rect class="c" x="60" y="66" width="60" height="16" /><path class="kline" d="M70 66 v6 M80 66 v4 M90 66 v6 M100 66 v4 M110 66 v6" /><circle class="k" cx="50" cy="50" r="48" /><circle class="b" cx="50" cy="50" r="30" /><circle class="k" cx="50" cy="50" r="7" /></svg>
+          )}
+          {t.id === 'hammer' && (
+            <svg viewBox="0 0 60 200"><rect class="t" x="23" y="40" width="14" height="158" rx="7" /><rect class="k" x="21" y="36" width="18" height="12" rx="2" /><path class="s" d="M18 8 h34 a4 4 0 0 1 4 4 v22 a4 4 0 0 1 -4 4 h-34 Z M18 12 C8 10 2 18 0 32 L7 32 C9 25 12 23 18 24 Z" /></svg>
+          )}
+          {t.id === 'mallet' && (
+            <svg viewBox="0 0 70 200"><rect class="t2" x="29" y="50" width="12" height="150" rx="6" /><rect class="td" x="0" y="0" width="70" height="54" rx="8" /><path class="kline" d="M10 0 v54 M60 0 v54" style="opacity:.3" /></svg>
+          )}
+          {t.id === 'paper' && (
+            <svg viewBox="0 0 120 150"><path class="sand" d="M0 0 H120 V138 L110 146 L98 139 L86 148 L72 140 L60 147 L46 139 L34 148 L22 140 L10 147 L0 140 Z" /></svg>
+          )}
+          <figcaption class="tool__name mono">{t.name}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .bench { padding-block: var(--space-16); }
+  .board { position: relative; aspect-ratio: 10 / 18; container-type: inline-size; }
+  .lockup {
+    position: absolute; left: 50%; top: 47%; translate: -50% -50%; width: 84%;
+    display: grid; justify-items: center; text-align: center; color: var(--bone);
+  }
+  .lockup__top { color: var(--butter); letter-spacing: 0.3em; }
+  .lockup__mark { height: clamp(56px, 16cqi, 120px); width: auto; margin-block: 6px 2px; }
+  .lockup__name { font-family: var(--font-display); font-weight: 400; font-size: clamp(64px, 24cqi, 200px); line-height: 0.82; letter-spacing: -0.01em; color: var(--bone); }
+  .lockup__studio { margin-top: 0.6em; font-size: clamp(14px, 3.6cqi, 22px); letter-spacing: 0.6em; margin-right: -0.6em; color: var(--bone); }
+  .lockup__script { font-size: clamp(26px, 7cqi, 52px); color: var(--butter); rotate: -5deg; margin-top: 4px; }
+  .lockup__badges { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); }
+  .badge { display: grid; place-items: center; color: var(--bone); }
+  .badge .mono, .badge.mono { color: var(--bone); font-size: 11px; }
+  .badge--diamond { width: 40px; aspect-ratio: 1; border: 1.5px solid var(--bone); rotate: 45deg; }
+  .badge--diamond span { rotate: -45deg; }
+  .badge--oval { padding: 7px 14px; border: 1.5px solid var(--bone); border-radius: 50%; }
+
+  .tool { position: absolute; left: var(--mx); top: var(--my); width: var(--mw); rotate: var(--mr); margin: 0; filter: drop-shadow(0 5px 4px color-mix(in oklab, var(--wine) 55%, transparent)); transition: translate 0.35s var(--ease-spring), filter 0.35s; }
+  .tool svg { display: block; width: 100%; overflow: visible; }
+  .tool:hover { translate: 0 -6px; filter: drop-shadow(0 14px 10px color-mix(in oklab, var(--wine) 60%, transparent)); z-index: 2; }
+  .tool__name {
+    position: absolute; left: 50%; top: 100%; translate: -50% 4px; white-space: nowrap; pointer-events: none;
+    padding: 4px 10px; border-radius: var(--radius-pill); background: var(--bone); color: var(--soot); font-size: 11px;
+    opacity: 0; transition: opacity 0.2s, translate 0.3s var(--ease-out);
+  }
+  @media (hover: hover) { .tool:hover .tool__name { opacity: 1; translate: -50% 10px; } }
+
+  /* tool colours: teak, dark teak, steel, brass, soot, paper */
+  .t { fill: var(--color-accent-2); }
+  .t2 { fill: var(--color-accent-2-300); }
+  .td { fill: var(--cocoa); }
+  .s { fill: var(--mist); }
+  .sd, .kline { stroke: var(--soot); stroke-width: 1.5; fill: none; }
+  .b { fill: var(--brass-bright); }
+  .k { fill: var(--soot); }
+  .c { fill: var(--butter); }
+  .p { fill: var(--butter-deep); }
+  .sand { fill: var(--sand); }
+  .hook { fill: none; stroke: var(--brass-bright); stroke-width: 6; stroke-linecap: round; }
+
+  @media (min-width: 900px) {
+    .bench { padding-block: var(--space-24); }
+    .board { aspect-ratio: 16 / 10; }
+    .lockup { top: 50%; width: 34%; translate: -50% -54%; }
+    .lockup__name { font-size: clamp(80px, 11cqi, 190px); }
+    .lockup__mark { height: clamp(60px, 6cqi, 110px); }
+    .lockup__studio { margin-top: 0.6em; font-size: clamp(14px, 1.5cqi, 22px); }
+    .lockup__script { font-size: clamp(26px, 3cqi, 48px); }
+    .tool { left: var(--dx); top: var(--dy); width: var(--dw); rotate: var(--dr); }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { onPage } from '../scripts/motion/lifecycle';
+  import { mulberry32 } from '../lib/random';
+  gsap.registerPlugin(ScrollTrigger);
+
+  onPage(() => {
+    const bench = document.querySelector<HTMLElement>('[data-bench]');
+    if (!bench) return;
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      // the tools start in a heap and are squared up as the board scrolls in
+      const rand = mulberry32(7);
+      const tools = gsap.utils.toArray<HTMLElement>('[data-tool]', bench);
+      gsap.from(tools, {
+        x: () => (rand() - 0.5) * 160,
+        y: () => (rand() - 0.5) * 120,
+        rotation: () => (rand() - 0.5) * 70,
+        ease: 'power2.out',
+        stagger: 0.02,
+        scrollTrigger: { trigger: bench.querySelector('[data-board]'), start: 'top 85%', end: 'center 55%', scrub: 0.8 },
+      });
+    }, bench);
+    return () => mm.revert();
+  });
+</script>

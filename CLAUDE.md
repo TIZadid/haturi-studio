@@ -36,6 +36,7 @@ The owner asked for a new identity: modern, retro and tactile, with paper, cut-o
   - draggable hero cut-outs;
   - a hover-list catalogue with a preview (swatch cards on phones);
   - the photo drift;
+  - "On the bench" (`Workbench.astro`): a knolling flat-lay of drawn tools around the cream mark on brick, which straighten as it scrolls in;
   - a drifting band of cut-out tiles (decoration only: the owner's pattern references are not a product, so no feature or copy implies they are);
   - the order dial.
 - **3D models stay** (medal hanger and grid shelf), each on a sunburst stage on its product page.

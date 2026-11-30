@@ -83,6 +83,7 @@
   --brass-deep: #5e4418;  /* brass for small text: darker, so labels stay readable on the paper */
   --soot: #1e1b17;        /* warm charcoal soot */
   --soot-2: #2b2620;
+  --label-paper: #f2ead8; /* a lighter card stock for labels that sit on the paper */
   --mark-ink: #2b1d12;    /* the hammer mark's own brown, sampled from mark-dark.png */
   --brick: #8e3a26;       /* deep red */
   --wine: #5a1f1a;
