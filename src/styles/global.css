@@ -29,10 +29,11 @@ a:hover { color: var(--color-ink-head); }
 :focus-visible { outline: 2px solid var(--brick); outline-offset: 4px; border-radius: 6px; }
 ::selection { background: var(--butter); color: var(--soot); }
 
-.mono {
-  font-family: var(--font-mono);
+.mono { /* the class name stays from the old monospace labels; it is the label style */
+  font-family: var(--font-label);
   font-size: var(--text-mono);
-  font-weight: 400;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
   letter-spacing: var(--track-mono);
   text-transform: uppercase;
   line-height: 1.5;
@@ -65,7 +66,7 @@ a:hover { color: var(--color-ink-head); }
   justify-self: start; width: fit-content;
   display: inline-flex; align-items: center; gap: var(--space-2);
   padding: 6px 12px; border-radius: var(--radius-pill);
-  border: 1px solid currentColor; font-family: var(--font-mono); font-size: 11px;
+  border: 1.5px solid currentColor; font-family: var(--font-label); font-size: var(--text-mono); font-weight: 650;
   letter-spacing: var(--track-mono); text-transform: uppercase; line-height: 1;
 }
 .tag--solid { background: var(--soot); color: var(--bone); border-color: var(--soot); }

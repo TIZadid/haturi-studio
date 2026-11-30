@@ -76,7 +76,7 @@ const STEP_DEG = 38;
 
   .dial__controls { display: flex; gap: var(--space-2); align-items: center; }
   .dial__btn, .dial__dot { min-width: 48px; min-height: 48px; border-radius: var(--radius-pill); border: 1.5px solid var(--hairline-dark); background: none; color: var(--bone); cursor: pointer; font-size: 18px; transition: background 0.25s, color 0.25s, scale 0.3s var(--ease-spring); }
-  .dial__dot { font-size: 12px; }
+  .dial__dot { font-size: var(--text-mono); }
   .dial__btn:hover, .dial__dot:hover { scale: 1.08; }
   .dial__dot[aria-pressed='true'] { background: var(--bone); color: var(--brick); border-color: var(--bone); }
 

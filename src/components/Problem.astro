@@ -20,7 +20,7 @@ const photos = [
     <div class="problem__copy">
       <span class="tag">Be honest</span>
       <h2 class="h-section">Where do your things live right now?</h2>
-      <p class="lede">Medals in a drawer. The helmet on a chair by the door. Your favourite mug behind two others in a cupboard.</p>
+      <p class="lede">Medals in a drawer, on a headboard, facing the wall. Your favourite mug behind two others in a cupboard.</p>
       <p class="mono label problem__resolve" data-problem-resolve>They deserve a place.</p>
     </div>
     <ul class="problem__stage" data-pile role="list">
@@ -35,7 +35,7 @@ const photos = [
 </section>
 
 <style>
-  .problem { min-height: 100svh; display: grid; align-items: center; padding-block: calc(var(--header-h) + var(--space-12)) var(--space-16); }
+  .problem { display: grid; align-items: center; padding-block: var(--space-16); }
   .problem__inner { display: grid; gap: var(--space-12); }
   .problem__copy { display: grid; gap: var(--space-6); align-content: start; max-width: 32rem; }
   .problem__stage { position: relative; list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: 70vw; gap: var(--space-4); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--space-4); }
@@ -44,6 +44,8 @@ const photos = [
   .problem__item { padding: 8px 8px 10px; background: var(--color-bg); border-radius: var(--radius-card); box-shadow: var(--paper-shadow); }
   .problem__resolve { font-family: var(--font-script); text-transform: none; letter-spacing: 0; font-size: 30px; color: var(--brick); rotate: -3deg; }
   @media (min-width: 900px) {
+    /* full height only where the photos pile up while pinned; on phones it left empty bands */
+    .problem { min-height: 100svh; padding-block: calc(var(--header-h) + var(--space-12)) var(--space-16); }
     .problem__inner { grid-template-columns: 5fr 7fr; align-items: center; }
     .problem__stage { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); grid-auto-columns: auto; overflow: visible; }
   }

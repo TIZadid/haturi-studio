@@ -22,7 +22,7 @@ const { name } = Astro.props;
   .sdm[data-hidden] { transform: translateY(calc(100% + var(--space-6))); opacity: 0; pointer-events: none; }
   .sdm__name { color: var(--color-on-dark-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .sdm__pair { display: flex; gap: var(--space-2); flex-shrink: 0; }
-  .sdm__btn { padding: var(--space-3) var(--space-3); border-radius: var(--radius-button); border: 1px solid var(--color-cream); color: var(--color-cream); font-size: 11px; }
+  .sdm__btn { padding: var(--space-3) var(--space-3); border-radius: var(--radius-button); border: 1px solid var(--color-cream); color: var(--color-cream); font-size: var(--text-mono); }
   .sdm__btn--solid { background: var(--color-cream); color: var(--color-dark); }
   .sdm__btn:hover { color: var(--color-cream); background: transparent; }
   .sdm__btn--solid:hover { color: var(--color-dark); background: var(--color-accent-2-200); }

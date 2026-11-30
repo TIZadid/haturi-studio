@@ -2,17 +2,11 @@ import { expect, test } from '@playwright/test';
 
 // the 2026-11-30 identity: the playful parts of the home page
 test.describe('home interactions', () => {
-  test('pieces are grouped by family, with kinds still in the workshop shown but not linked', async ({ page }) => {
+  test('the list shows only real products, with no invented pieces or variation names', async ({ page }) => {
     await page.goto('/');
-    const fam = (id: string) => page.locator(`#products [data-family="${id}"]`);
-    await expect(fam('medal-hanger')).toHaveAttribute('href', '/products/medal-hanger');
-    await expect(page.locator('#products a[data-product][href="/products/medal-hanger"]')).toHaveText('Two-rail');
-    for (const id of ['helmet-hanger', 'lamp']) {
-      await expect(fam(id)).toBeAttached();
-      expect(await fam(id).evaluate((n) => n.tagName)).toBe('DIV');
-    }
-    await expect(page.locator('#products .row--workshop')).toHaveCount(2);
-    await expect(page.locator('#products .tag').first()).toContainText('in the workshop');
+    await expect(page.locator('#products [data-family="medal-hanger"]')).toHaveAttribute('href', '/products/medal-hanger');
+    await expect(page.locator('#products .row--workshop')).toHaveCount(0);
+    await expect(page.locator('#products')).not.toContainText(/helmet|lamp|variation|two-rail/i);
     // the cut-out pattern is decoration on the page, not a feature that looks like a product
     await expect(page.locator('[data-wall]')).toHaveCount(0);
     await expect(page.locator('[data-band]')).toHaveAttribute('aria-hidden', 'true');

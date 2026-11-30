@@ -67,7 +67,7 @@ const products = await getProducts();
   .header:has([data-menu-mobile][open]) summary { color: var(--color-ink-head); }
   .header[data-hidden]:not(:has(details[open])) { transform: translateY(-100%); }
   .brand { display: flex; align-items: center; gap: var(--space-3); color: inherit; }
-  .brand__name { font-size: 11px; }
+  .brand__name { font-size: var(--text-mono); }
   .mark { height: 28px; width: auto; }
   .mark--cream, .header[data-on-dark] .mark--dark { display: none; }
   .header[data-on-dark] .mark--cream { display: block; }

@@ -18,7 +18,7 @@ const swatches: [ground: string, ink: string, shape: CutoutName][] = [['--butter
     <div class="pieces__head">
       <span class="tag" data-reveal>The pieces / {pad2(made)} made{workshop > 0 && ` / ${pad2(workshop)} in the workshop`}</span>
       <h2 class="h-section" data-reveal>Pick a piece<span class="dot">.</span></h2>
-      <p class="pieces__hint mono label" data-reveal>Hover a name to see it. Click to open it.</p>
+      <p class="pieces__hint mono label" data-reveal><span class="hint--hover">Hover a name to see it. Click to open it.</span><span class="hint--touch">Tap a piece to open it.</span></p>
     </div>
 
     <div class="pieces__body">
@@ -47,19 +47,11 @@ const swatches: [ground: string, ink: string, shape: CutoutName][] = [['--butter
           return (
             <li class:list={['row', { 'row--workshop': f.inWorkshop }]} style={`--sw:var(${ground});--ink:var(${ink})`} data-piece={i}>
               {first
-                ? <a href={`/products/${first.id}`} class="row__link" data-family={f.id} data-cursor="VIEW" aria-current={i === 0 ? 'true' : undefined}>{body}</a>
+                ? <a href={`/products/${first.id}`} class="row__link" data-family={f.id} data-product data-cursor="VIEW" aria-current={i === 0 ? 'true' : undefined}>{body}</a>
                 : <div class="row__link" data-family={f.id} aria-current={i === 0 ? 'true' : undefined}>{body}</div>}
               <div class="row__foot">
                 <p class="row__tagline">{f.line}</p>
-                {f.inWorkshop
-                  ? <span class="tag row__soon">In the workshop</span>
-                  : (
-                    <ul class="row__variants" role="list" aria-label={`${f.name} variations`}>
-                      {f.variants.map((v) => (
-                        <li><a class="chip mono" href={`/products/${v.id}`} data-product data-cursor="VIEW">{v.data.variant ?? v.data.name}{v.data.status === 'soon' ? ' / soon' : ''}</a></li>
-                      ))}
-                    </ul>
-                  )}
+                {f.inWorkshop && <span class="tag row__soon">In the workshop</span>}
               </div>
             </li>
           );
@@ -93,6 +85,8 @@ const swatches: [ground: string, ink: string, shape: CutoutName][] = [['--butter
 <style>
   .pieces__head { display: grid; gap: var(--space-4); justify-items: start; margin-bottom: var(--space-12); }
   .dot { color: var(--brick); }
+  .hint--hover { display: none; }
+  @media (hover: hover) and (min-width: 900px) { .hint--hover { display: inline; } .hint--touch { display: none; } }
   .pieces__body { display: grid; gap: var(--space-8); }
   .pieces__list { list-style: none; display: grid; gap: var(--space-8); }
 
@@ -112,9 +106,6 @@ const swatches: [ground: string, ink: string, shape: CutoutName][] = [['--butter
   .row__link:hover .row__cut { rotate: 40deg; }
   .row__foot { display: grid; gap: var(--space-3); justify-items: start; margin-top: var(--space-3); padding-inline: var(--space-2); }
   .row__tagline { max-width: 44ch; }
-  .row__variants { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .chip { display: inline-block; padding: 6px 14px; border-radius: var(--radius-pill); border: 1px solid var(--hairline); color: var(--soot); transition: background 0.2s, color 0.2s, border-color 0.2s; }
-  .chip:hover, .chip:focus-visible { background: var(--soot); border-color: var(--soot); color: var(--bone); }
   .row__soon { color: var(--brass); }
   .preview { display: none; }
 
@@ -150,8 +141,8 @@ const swatches: [ground: string, ink: string, shape: CutoutName][] = [['--butter
     .preview__card--paper[data-on] :global(.preview__art) { rotate: 6deg; }
     .preview__card figcaption { position: absolute; inset: auto var(--space-4) var(--space-4); display: flex; justify-content: space-between; align-items: end; gap: var(--space-4); }
     .preview__specs, .preview__note { list-style: none; display: grid; gap: 4px; padding: var(--space-3) var(--space-4); border-radius: 14px; background: var(--bar-light); }
-    .preview__note { font-size: 11px; color: var(--soot); max-width: 24ch; }
-    .preview__specs li { display: flex; gap: var(--space-3); justify-content: space-between; font-size: 11px; }
+    .preview__note { font-size: 12px; color: var(--soot); max-width: 24ch; }
+    .preview__specs li { display: flex; gap: var(--space-3); justify-content: space-between; font-size: 12px; }
     .preview__specs b { font-weight: 700; color: var(--soot); }
   }
 </style>
@@ -169,7 +160,7 @@ const swatches: [ground: string, ink: string, shape: CutoutName][] = [['--butter
       cards.forEach((c, j) => c.toggleAttribute('data-on', i === j));
     };
     rows.forEach((r, i) => {
-      // hovering anywhere on the family (name or its variation chips) shows it
+      // hovering anywhere on the family (name or tagline) shows it
       r.addEventListener('pointerenter', () => show(i), { signal: ctrl.signal });
       r.addEventListener('focusin', () => show(i), { signal: ctrl.signal });
     });

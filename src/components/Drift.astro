@@ -57,12 +57,13 @@ const COPIES = 3;
   .tile:hover :global(img) { transform: scale(1.04); }
   .tile__name {
     position: absolute; left: var(--space-2); bottom: var(--space-2); padding: var(--space-1) var(--space-2);
-    background: var(--bar-light); color: var(--soot); font-size: 10px; border-radius: var(--radius-pill);
+    background: var(--bar-light); color: var(--soot); font-size: 12px; border-radius: var(--radius-pill);
+    /* hidden until hovered or focused: on phones it would sit over every photo all the time */
+    opacity: 0; transform: translateY(6px); transition: opacity 0.3s, transform 0.3s var(--ease-out);
   }
-  @media (min-width: 900px) {
-    .tile__name { opacity: 0; transform: translateY(6px); transition: opacity 0.3s, transform 0.3s var(--ease-out); left: var(--space-3); bottom: var(--space-3); }
-    .tile:hover .tile__name { opacity: 1; transform: none; }
-  }
+  .tile:focus-visible .tile__name { opacity: 1; transform: none; }
+  @media (hover: hover) { .tile:hover .tile__name { opacity: 1; transform: none; } }
+  @media (min-width: 900px) { .tile__name { left: var(--space-3); bottom: var(--space-3); } }
 </style>
 <script>
   import { gsap } from 'gsap';

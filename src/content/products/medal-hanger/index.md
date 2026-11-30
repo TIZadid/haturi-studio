@@ -4,7 +4,6 @@ code: HTR—MH
 wordmark: Medal Hanger.
 order: 1
 family: medal-hanger
-variant: "Two-rail"
 audience: For runners
 tagline: Sixteen medals and more. One wall. Nothing left in a drawer.
 hero: ./hero.jpg

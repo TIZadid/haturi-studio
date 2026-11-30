@@ -5,9 +5,8 @@ name: New Piece
 code: HTR—NP
 wordmark: Piece.
 order: 99
-# Optional: which family this is a variant of (an id in src/config/families.ts), and the variant's short name.
+# Optional: which family this piece belongs to (an id in src/config/families.ts). Defaults to the folder name.
 # family: medal-hanger
-# variant: "Three-rail"
 audience: For someone
 tagline: One calm line.
 hero: ./hero.jpg
