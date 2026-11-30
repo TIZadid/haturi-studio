@@ -1,10 +1,9 @@
 ---
-import '@fontsource/archivo/800.css';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/bagel-fat-one/400.css';
+import '@fontsource-variable/bricolage-grotesque/wdth.css';
+import '@fontsource/space-mono/400.css';
+import '@fontsource/space-mono/700.css';
+import '@fontsource/shrikhand/400.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
@@ -12,7 +11,6 @@ import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import Grain from '../components/Grain.astro';
 import Cursor from '../components/Cursor.astro';
 
 interface Props { title?: string; description?: string; image?: ImageMetadata }
@@ -49,7 +47,6 @@ const og = image ? await getImage({ src: image, width: 1200, format: 'jpg' }) : 
     <Header />
     <slot />
     <Footer />
-    <Grain />
     <Cursor />
     <script>
       import { startLifecycle } from '../scripts/motion/lifecycle';
@@ -58,11 +55,13 @@ const og = image ? await getImage({ src: image, width: 1200, format: 'jpg' }) : 
       import '../scripts/motion/reveal';
       import '../scripts/motion/header';
       import '../scripts/motion/tilt';
-      // Chrome aborts a view transition if the viewport resizes mid-swap (mobile URL bar). The page
-      // still navigates; only the animation is skipped, so this one rejection is expected noise.
+      // Two view-transition rejections are expected noise, not failures: Chrome aborts a transition if the
+      // viewport resizes mid-swap (mobile URL bar), and the router skips one that is still animating when
+      // the visitor navigates again (a quick Back). The page always navigates; only the animation is dropped.
       addEventListener('unhandledrejection', (e) => {
         const r = e.reason as { name?: string; message?: string } | undefined;
         if (r?.name === 'InvalidStateError' && /Transition was aborted/.test(r.message ?? '')) e.preventDefault();
+        if (r?.name === 'AbortError' && /Transition was skipped/.test(r.message ?? '')) e.preventDefault();
       });
       startSmooth();
       startHashLinks();

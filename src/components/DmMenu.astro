@@ -12,19 +12,20 @@ import { fbDm, igDm } from '../config/site';
 <style>
   .menu { position: relative; }
   .menu__btn {
-    list-style: none; cursor: pointer; padding: var(--space-2) var(--space-4);
-    border: 1px solid currentColor; border-radius: var(--radius-button);
+    list-style: none; cursor: pointer; padding: 10px 18px;
+    background: var(--soot); color: var(--bone); border-radius: var(--radius-button);
+    transition: background 0.25s, scale 0.3s var(--ease-spring);
   }
+  .menu__btn:hover { background: var(--brick); scale: 1.04; }
   .menu__btn::-webkit-details-marker { display: none; }
   .menu__btn span { display: inline-block; transition: transform 0.25s var(--ease-out); }
   .menu[open] .menu__btn span { transform: rotate(180deg); }
   .menu__list {
     position: absolute; right: 0; top: calc(100% + var(--space-2)); min-width: 180px;
-    display: grid; background: var(--color-cream); border: 1px solid var(--card-border);
+    display: grid; padding: 6px; background: var(--color-bg); border-radius: 18px; box-shadow: var(--paper-shadow-lift);
   }
-  .menu__list a { padding: var(--space-3) var(--space-4); color: var(--color-ink-head); }
-  .menu__list a + a { border-top: 1px solid var(--hairline); }
-  .menu__list a:hover { background: var(--color-bg); }
+  .menu__list a { padding: var(--space-3) var(--space-4); border-radius: 12px; color: var(--color-ink-head); }
+  .menu__list a:hover { background: var(--butter); }
 </style>
 <script>
   // close the menu when clicking elsewhere

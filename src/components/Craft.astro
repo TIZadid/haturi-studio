@@ -14,8 +14,7 @@ const steps = [
 <section id="craft" class="section" data-ground="cream" data-craft>
   <div class="wrap craft fit">
     <div class="craft__head">
-      <p class="mono label" data-reveal>[The craft] / Notes from the workshop</p>
-      <hr class="rule" data-reveal="rule" />
+      <span class="tag" data-reveal>The craft / Notes from the workshop</span>
       <h2 class="wordmark craft__title" data-reveal>Haturi means hammer.</h2>
       <hr class="rule" data-reveal="rule" />
     </div>
@@ -43,14 +42,16 @@ const steps = [
   .craft__title { font-size: min(160px, 12cqi); }
   .craft__steps { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-8) var(--space-4); }
   .step { display: grid; gap: var(--space-2); align-content: start; }
-  .step__media { overflow: clip; margin-bottom: var(--space-3); background: var(--color-dark); }
+  .step__media { overflow: clip; margin-bottom: var(--space-3); background: var(--color-dark); border-radius: var(--radius-card); box-shadow: var(--paper-shadow); rotate: var(--tilt, 0deg); transition: rotate 0.5s var(--ease-spring), translate 0.5s var(--ease-spring); }
+  .step:nth-child(odd) { --tilt: -1.5deg; } .step:nth-child(even) { --tilt: 1.5deg; }
+  .step:hover .step__media { rotate: 0deg; translate: 0 -6px; }
   /* the pencil drawing sits on warm kraft paper so it matches the tungsten photos beside it */
-  .step__media--paper { background: var(--color-accent-2-300); }
+  .step__media--paper { background: var(--butter); }
   .step__media--paper :global(img) { mix-blend-mode: multiply; filter: contrast(1.15); }
   .step__media :global(img) { aspect-ratio: 3 / 4; object-fit: cover; width: 100%; transition: transform 1s var(--ease-out); }
   .step__media--paper :global(img) { object-fit: contain; padding: var(--space-4); }
   .step:hover .step__media :global(img) { transform: scale(1.05); }
-  .step__title { font-size: 28px; }
+  .step__title { font-family: var(--font-display); font-weight: 400; font-size: 32px; font-stretch: normal; }
   .step__body { color: var(--color-text); }
   .craft__foot { display: grid; gap: var(--space-4); padding-top: var(--space-6); border-top: 1px solid var(--hairline); }
   @media (min-width: 900px) {

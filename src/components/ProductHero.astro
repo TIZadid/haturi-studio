@@ -2,32 +2,38 @@
 import type { CollectionEntry } from 'astro:content';
 import ModelViewer from './ModelViewer.astro';
 import DmButton from './DmButton.astro';
-import { bracket } from '../lib/format';
+import Sunburst from './paper/Sunburst.astro';
 interface Props { product: CollectionEntry<'products'> }
 const { data, id } = Astro.props.product;
 ---
 <section class="phero" data-ground="cream">
   <div class="wrap phero__grid">
-    <div class="phero__rail mono label"><span>{data.code}</span><span>{bracket(data.audience)}</span><span>Handmade in Dhaka</span></div>
+    <div class="phero__rail"><span class="tag tag--solid">{data.code}</span><span class="tag">{data.audience}</span><span class="tag">Handmade in Dhaka</span></div>
     <div class="phero__copy fit">
       <h1 class="wordmark">{data.wordmark}</h1>
       <p class="lede">{data.tagline}</p>
       {data.note && <p class="phero__note mono">{data.note}</p>}
       <DmButton />
     </div>
-    <ModelViewer kind={data.model} image={data.hero} alt={data.heroAlt} id={id} />
+    <div class="phero__stage">
+      <Sunburst rays={20} a="--butter-deep" b="--butter" />
+      <ModelViewer kind={data.model} image={data.hero} alt={data.heroAlt} id={id} />
+    </div>
     <hr class="rule phero__rule" />
   </div>
 </section>
 <style>
   .phero { padding-block: calc(var(--header-h) + var(--space-8)) var(--space-12); }
   .phero__grid { display: grid; gap: var(--space-8); }
-  .phero__rail { display: flex; justify-content: space-between; gap: var(--space-4); padding-bottom: var(--space-4); border-bottom: 1px solid var(--hairline); }
+  .phero__rail { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  /* the 3D piece sits on its own sheet of paper, like a product on a backdrop */
+  .phero__stage { position: relative; overflow: clip; border-radius: calc(var(--radius-card) + 8px); padding: var(--space-4); box-shadow: var(--paper-shadow); isolation: isolate; }
+  .phero__stage :global(.sunburst) { z-index: -1; opacity: 0.5; }
   .phero__note { padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); border: 1px solid var(--card-border); color: var(--color-ink-head); }
   .phero__copy h1 { font-size: min(var(--text-wordmark), 23cqi); }
   .phero__copy { display: grid; gap: var(--space-6); align-content: end; justify-items: start; }
   @media (min-width: 900px) {
     .phero__grid { grid-template-columns: 7fr 4fr; grid-template-areas: 'rail rail' 'copy viewer' 'rule rule'; column-gap: var(--space-12); }
-    .phero__rail { grid-area: rail; } .phero__copy { grid-area: copy; } .phero__grid > :global(.viewer) { grid-area: viewer; } .phero__rule { grid-area: rule; }
+    .phero__rail { grid-area: rail; } .phero__copy { grid-area: copy; } .phero__stage { grid-area: viewer; } .phero__rule { grid-area: rule; }
   }
 </style>

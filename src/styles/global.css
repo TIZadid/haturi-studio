@@ -6,6 +6,7 @@ body {
   color: var(--color-text);
   font-family: var(--font-body);
   font-size: var(--text-body);
+  font-optical-sizing: auto;
   line-height: 1.6;
   text-wrap: pretty;
   -webkit-font-smoothing: antialiased;
@@ -19,50 +20,74 @@ h1, h2, h3, h4 {
   font-weight: var(--font-heading-weight);
   color: var(--color-ink-head);
   letter-spacing: -0.03em;
-  line-height: 0.92;
+  line-height: 0.95;
+  font-stretch: 85%;
 }
 p, figure, dl, dd, ol, ul { margin: 0; padding: 0; }
 a { color: var(--color-ink-label); text-decoration: none; transition: color 0.2s var(--ease-out); }
 a:hover { color: var(--color-ink-head); }
-:focus-visible { outline: 1px solid var(--color-ink-label); outline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--brick); outline-offset: 4px; border-radius: 6px; }
+::selection { background: var(--butter); color: var(--soot); }
 
 .mono {
   font-family: var(--font-mono);
   font-size: var(--text-mono);
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: var(--track-mono);
   text-transform: uppercase;
   line-height: 1.5;
 }
 .label { color: var(--color-ink-label); }
+.script { font-family: var(--font-script); font-weight: 400; letter-spacing: 0; text-transform: none; }
 .wrap { padding-inline: var(--gutter); max-width: 1440px; margin-inline: auto; }
 .rule { border: 0; border-top: 1px solid var(--hairline); margin: 0; }
-.h-hero { font-size: var(--text-hero); letter-spacing: -0.04em; line-height: 0.88; }
+.h-hero { font-family: var(--font-display); font-weight: 400; font-size: var(--text-hero); letter-spacing: -0.02em; line-height: 0.86; font-stretch: normal; }
 .h-section { font-size: var(--text-section); }
 .wordmark {
-  font-family: var(--font-heading);
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-weight: 400;
   font-size: var(--text-wordmark);
-  letter-spacing: -0.05em;
-  line-height: 0.9;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+  font-stretch: normal;
   /* the g's tail stays inside the box: iOS Safari clips anything hanging out of a .fit container */
   padding-bottom: 0.22em;
   color: var(--color-ink-head);
 }
 /* a wordmark sizes to its container when one is declared, so long names never overflow */
 .fit { container-type: inline-size; min-width: 0; }
-.lede { max-width: 36ch; }
-.section { padding-block: clamp(var(--space-16), 12vw, var(--space-32)); }
+.lede { max-width: 36ch; font-size: clamp(19px, 0.6vw + 16px, 23px); line-height: 1.45; }
+.section { padding-block: clamp(var(--space-16), 10vw, var(--space-32)); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* a small rounded tag: [In place], [For runners] */
+.tag {
+  justify-self: start; width: fit-content;
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: 6px 12px; border-radius: var(--radius-pill);
+  border: 1px solid currentColor; font-family: var(--font-mono); font-size: 11px;
+  letter-spacing: var(--track-mono); text-transform: uppercase; line-height: 1;
+}
+.tag--solid { background: var(--soot); color: var(--bone); border-color: var(--soot); }
+
+/* grounds: every section is a sheet of paper; the grain sits under the content, never over photos */
+[data-ground] { position: relative; isolation: isolate; }
+[data-ground]::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: url('/paper-grain.svg'); background-size: 360px;
+  mix-blend-mode: multiply; opacity: 0.4;
+}
 [data-ground="white"] { background: var(--color-bg); }
-[data-ground="cream"] { background: var(--color-cream); }
-[data-ground="dark"] { background: var(--color-dark); color: var(--color-on-dark); }
-[data-ground="dark"] :is(h1, h2, h3, h4) { color: var(--color-on-dark); }
-[data-ground="dark"] .mono, [data-ground="dark"] .label { color: var(--color-on-dark-mono); }
-[data-ground="dark"] .rule { border-color: var(--hairline-dark); }
-[data-ground="dark"] a { color: var(--color-on-dark-mono); }
-[data-ground="dark"] a:hover { color: var(--color-on-dark); }
+[data-ground="cream"] { background: var(--bone); }
+[data-ground="butter"] { background: var(--butter); }
+[data-ground="brick"] { background: var(--brick); color: var(--bone); }
+[data-ground="dark"] { background: var(--soot); color: var(--color-on-dark); }
+[data-ground="dark"]::before, [data-ground="brick"]::before { mix-blend-mode: screen; opacity: 0.12; }
+:is([data-ground="dark"], [data-ground="brick"]) :is(h1, h2, h3, h4, .wordmark) { color: var(--color-on-dark); }
+:is([data-ground="dark"], [data-ground="brick"]) :is(.mono, .label) { color: var(--color-on-dark-mono); }
+:is([data-ground="dark"], [data-ground="brick"]) .rule { border-color: var(--hairline-dark); }
+:is([data-ground="dark"], [data-ground="brick"]) a { color: var(--color-on-dark-mono); }
+:is([data-ground="dark"], [data-ground="brick"]) a:hover { color: var(--color-on-dark); }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; }
 @media (prefers-reduced-motion: reduce) {
@@ -79,3 +104,6 @@ a:hover { color: var(--color-ink-head); }
 }
 .hammer { transform-origin: 75% 85%; }
 .hammer-host:hover .hammer, .hammer-host:active .hammer, .hammer:hover, .hammer:active { animation: hammer-strike 0.7s var(--ease-out); }
+
+/* slow spin for sunbursts and dials */
+@keyframes spin { to { rotate: 360deg; } }

@@ -17,14 +17,14 @@ const products = await getProducts();
 
   <nav class="nav mono" aria-label="Sections">
     <details class="drop" data-menu-products data-close-outside>
-      <summary>[Products] <span aria-hidden="true">↓</span></summary>
+      <summary>Products <span aria-hidden="true">↓</span></summary>
       <div class="drop__list">
         {products.map((p) => <a href={`/products/${p.id}`}><span>{p.data.name}</span><span class="label">{p.data.code}</span></a>)}
         <a href="/#products"><span>All pieces</span><span aria-hidden="true">→</span></a>
       </div>
     </details>
-    <a href="/#craft">[Craft]</a>
-    <a href="/#order">[Order]</a>
+    <a href="/#craft">Craft</a>
+    <a href="/#order">How to order</a>
   </nav>
   <div class="header__dm"><DmMenu /></div>
 
@@ -55,7 +55,9 @@ const products = await getProducts();
     transition: transform 0.5s var(--ease-out), color 0.3s;
   }
   /* a solid bar fades in once the page moves, so the header reads over any photo or headline */
-  .bar { position: absolute; inset: 0; z-index: -1; background: var(--bar-light); border-bottom: 1px solid var(--hairline); opacity: 0; transition: opacity 0.35s, background 0.3s; }
+  /* once the page moves, the bar becomes a floating paper pill */
+  .bar { position: absolute; inset: 8px calc(var(--gutter) - 14px); z-index: -1; background: var(--bar-light); border-radius: var(--radius-pill); box-shadow: var(--paper-shadow); opacity: 0; scale: 0.98; transition: opacity 0.35s, scale 0.4s var(--ease-spring), background 0.3s; }
+  .header[data-scrolled] .bar, .header:has(details[open]) .bar { scale: 1; }
   .header[data-scrolled] .bar, .header:has(details[open]) .bar { opacity: 1; }
   .header[data-on-dark] .bar { background: var(--bar-dark); border-color: var(--hairline-dark); }
   .header:has([data-menu-mobile][open]) .bar { background: var(--color-cream); border-color: var(--hairline); }
@@ -71,20 +73,22 @@ const products = await getProducts();
   .header[data-on-dark] .mark--cream { display: block; }
   .header[data-on-dark] { color: var(--color-cream); }
   .header[data-on-dark] .nav > a, .header[data-on-dark] summary { color: var(--color-cream); }
-  .nav { display: none; gap: var(--space-6); align-items: center; }
-  .nav > a { color: inherit; }
+  .nav { display: none; gap: 2px; align-items: center; padding: 4px; border-radius: var(--radius-pill); }
+  .nav > a, .drop summary { display: block; color: inherit; padding: 8px 16px; border-radius: var(--radius-pill); transition: background 0.25s, color 0.25s; }
+  .nav > a:hover, .drop summary:hover, .drop[open] summary { background: var(--butter); color: var(--soot); }
+  .header[data-on-dark] .nav > a:hover, .header[data-on-dark] .drop summary:hover { background: var(--soot-2); color: var(--bone); }
   summary { list-style: none; cursor: pointer; color: inherit; }
   summary::-webkit-details-marker { display: none; }
   .drop { position: relative; }
   .drop summary span { display: inline-block; transition: transform 0.25s var(--ease-out); }
   .drop[open] summary span { transform: rotate(180deg); }
   .drop__list {
-    position: absolute; left: 0; top: calc(100% + var(--space-3)); min-width: 260px;
-    display: grid; background: var(--color-cream); border: 1px solid var(--card-border);
+    position: absolute; left: 0; top: calc(100% + var(--space-3)); min-width: 280px; padding: 6px;
+    display: grid; background: var(--color-bg); border-radius: 18px; box-shadow: var(--paper-shadow-lift);
+    animation: sheet-in 0.3s var(--ease-out);
   }
-  .drop__list a { display: flex; justify-content: space-between; gap: var(--space-6); padding: var(--space-3) var(--space-4); color: var(--color-ink-head); }
-  .drop__list a + a { border-top: 1px solid var(--hairline); }
-  .drop__list a:hover { background: var(--color-bg); }
+  .drop__list a { display: flex; justify-content: space-between; gap: var(--space-6); padding: var(--space-3) var(--space-4); border-radius: 12px; color: var(--color-ink-head); }
+  .drop__list a:hover { background: var(--butter); }
   .header__dm { display: none; }
 
   .sheet__btn { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-1) var(--space-2) var(--space-3); min-height: 44px; }
@@ -99,7 +103,7 @@ const products = await getProducts();
     color: var(--color-ink-head);
   }
   .sheet__product { display: flex; justify-content: space-between; align-items: baseline; padding-block: var(--space-2); color: var(--color-ink-head); }
-  .sheet__name { font-family: var(--font-heading); font-weight: 800; font-size: 36px; letter-spacing: -0.03em; line-height: 1; }
+  .sheet__name { font-family: var(--font-display); font-size: 38px; letter-spacing: -0.01em; line-height: 1; }
   .sheet__link { padding-block: var(--space-3); color: var(--color-ink-head); font-size: var(--text-mono-lg); }
   .sheet__dm { display: flex; gap: var(--space-3); }
   .sheet__dm a { flex: 1; text-align: center; padding: var(--space-4); border: 1px solid var(--color-ink-head); border-radius: var(--radius-button); color: var(--color-ink-head); }

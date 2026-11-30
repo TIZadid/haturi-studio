@@ -9,7 +9,7 @@ const { src, caption, labels, code, alt } = Astro.props;
 <section class="sketch" data-ground="cream" data-sketch>
   <div class="wrap sketch__inner">
     <div class="sketch__head">
-      <p class="mono label">[{caption}] / {code}</p>
+      <span class="tag">{caption} / {code}</span>
       <hr class="rule" />
     </div>
     <figure class="sketch__paper">
@@ -32,7 +32,7 @@ const { src, caption, labels, code, alt } = Astro.props;
   @media (min-width: 900px) { .sketch { padding-block: calc(var(--header-h) + var(--space-8)) var(--space-16); min-height: 100svh; display: grid; align-items: center; } }
   .sketch__inner { display: grid; gap: var(--space-8); }
   .sketch__head { display: grid; gap: var(--space-4); }
-  .sketch__paper { position: relative; background: var(--color-bg); border: 1px solid var(--card-border); padding: var(--space-6); width: 100%; margin-inline: auto;
+  .sketch__paper { position: relative; background: var(--color-bg); border-radius: var(--radius-card); box-shadow: var(--paper-shadow); padding: var(--space-6); width: 100%; margin-inline: auto;
     /* fit the whole drawing and its labels on screen while the section is pinned */
     max-width: min(1100px, calc((100svh - 260px) * 1.45)); }
   .sketch__draw :global(img) { width: 100%; }

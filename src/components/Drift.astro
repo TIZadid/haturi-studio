@@ -17,9 +17,9 @@ const COPIES = 3;
 ---
 <section id="bento" class="section drift" data-ground="white" data-drift>
   <div class="wrap drift__head">
-    <p class="mono label" data-reveal>[In place] / {tiles.length} photos</p>
-    <hr class="rule" data-reveal="rule" />
-    <h2 class="h-section" data-reveal>Lived with.</h2>
+    <span class="tag" data-reveal>In place / {tiles.length} photos</span>
+    <h2 class="h-section" data-reveal>Lived with<span class="dot">.</span></h2>
+    <p class="mono label" data-reveal>Drag a row. Tap a photo to see the piece.</p>
   </div>
   <div class="drift__rows">
     {rows.map((row, r) => (
@@ -38,23 +38,26 @@ const COPIES = 3;
   </div>
 </section>
 <style>
-  .drift__head { display: grid; gap: var(--space-4); margin-bottom: var(--space-8); }
+  .drift__head { display: grid; gap: var(--space-4); justify-items: start; margin-bottom: var(--space-8); }
+  .dot { color: var(--brick); }
   /* minmax(0, 1fr): a clipped row must not stretch the grid (and the page) to its full photo strip */
   .drift__rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
   /* without motion (no JS, or reduced motion) each row is a plain sideways scroller */
   .drift__viewport { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); padding-inline: var(--gutter); touch-action: pan-x pan-y; }
-  .drift__row { display: flex; width: max-content; }
+  .drift__row { display: flex; width: max-content; padding-block: 12px; }
   .drift:not([data-moving]) .tile[data-copy] { display: none; }
   .drift[data-moving] .drift__viewport { overflow: clip; padding-inline: 0; touch-action: pan-y; user-select: none; }
   .drift[data-moving] .drift__row { will-change: transform; }
   /* margin, not gap: one copy of the row is then exactly a third of its width */
-  .tile { position: relative; display: block; flex: none; margin-inline-end: var(--space-4); overflow: clip; scroll-snap-align: start; height: clamp(200px, 30vw, 420px); aspect-ratio: 4 / 5; background: var(--color-dark); -webkit-user-drag: none; }
+  .tile { position: relative; display: block; flex: none; margin-inline-end: var(--space-4); overflow: clip; scroll-snap-align: start; height: clamp(200px, 30vw, 420px); aspect-ratio: 4 / 5; background: var(--color-dark); -webkit-user-drag: none; border-radius: var(--radius-card); rotate: var(--tilt, 0deg); transition: rotate 0.5s var(--ease-spring); }
+  .tile:nth-child(3n + 1) { --tilt: -1.2deg; } .tile:nth-child(3n + 2) { --tilt: 0.8deg; }
+  .tile:hover, .tile:focus-visible { rotate: 0deg; }
   .tile :global(picture) { height: 100%; }
   .tile :global(img) { width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: transform 1s var(--ease-out); }
   .tile:hover :global(img) { transform: scale(1.04); }
   .tile__name {
     position: absolute; left: var(--space-2); bottom: var(--space-2); padding: var(--space-1) var(--space-2);
-    background: var(--scrim); color: var(--color-cream); font-size: 10px;
+    background: var(--bar-light); color: var(--soot); font-size: 10px; border-radius: var(--radius-pill);
   }
   @media (min-width: 900px) {
     .tile__name { opacity: 0; transform: translateY(6px); transition: opacity 0.3s, transform 0.3s var(--ease-out); left: var(--space-3); bottom: var(--space-3); }

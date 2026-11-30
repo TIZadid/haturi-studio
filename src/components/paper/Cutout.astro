@@ -1,0 +1,13 @@
+---
+// One paper cut-out shape, filled from a palette token.
+import { cutout, type CutoutName } from '../../lib/cutouts';
+interface Props { name: CutoutName; color?: string; class?: string; style?: string; label?: string; [key: string]: unknown }
+const { name, color = '--rust', class: cls, style = '', label, ...rest } = Astro.props;
+---
+<svg class:list={['cutout', cls]} viewBox="0 0 100 100" style={`--cut:var(${color});${style}`} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'} {...rest}>
+  <path d={cutout(name)} />
+</svg>
+<style>
+  .cutout { display: block; overflow: visible; }
+  .cutout path { fill: var(--cut); }
+</style>

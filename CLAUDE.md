@@ -1,6 +1,6 @@
 # Haturi Studio — Project Context
 
-Read this before making changes. Brand law lives in `../website-handoff/README.md` (design language, colours, type, layout systems, the "Never" list).
+Read this before making changes. The **visual identity changed on 2026-11-30** (see "Identity" below). It replaces the look described in `../website-handoff/README.md`. That file's content rules still hold: voice, no prices, product facts.
 
 ## The business
 
@@ -21,12 +21,30 @@ Voice: calm, honest, dry. Short lines. No exclamation marks, no hype, no urgency
 - **Products**: one folder per product in `src/content/products/<slug>/`. See `PRODUCTS.md`.
 - **Later, not now**: a Django backend for orders/payments (cart, bKash, Steadfast) may come as a separate app. Don't build toward it in this repo.
 
+## Identity (2026-11-30)
+
+The owner asked for a new identity: modern, retro and tactile, with paper, cut-outs and playful interactions. It should still be easy for anyone to use.
+
+- **Logo and hammer animation: unchanged.** Never redraw the mark. Keep the hover strike and the hero intro.
+- **Colours:** palette tokens in `src/styles/tokens.css`. Grounds are bone, buttercream, brass, soot and brick. Cut-out colours are peach, sand, rust, cocoa, moss, pine, mist and ink-blue. The teak `accent-2` ramp stays, because the 3D wood is drawn from it.
+- **Type:** Bagel Fat One (`--font-display`, wordmarks and big headings), Bricolage Grotesque (headings and body), Space Mono (labels, as `.mono`), Shrikhand (`.script`, small accents only).
+- **Paper:** section grounds get grain from `public/paper-grain.svg`, laid *behind* the content and never over photos. Cards are rounded (`--radius-card`). Shadows come only from `--paper-shadow*`.
+- **Cut-outs:** `src/lib/cutouts.ts` (pure SVG paths), used through `components/paper/` (`Cutout`, `Sunburst`, `Torn`).
+- **Home interactions:**
+  - draggable hero cut-outs;
+  - a hover-list catalogue with a preview (swatch cards on phones);
+  - the photo drift;
+  - the paper wall (tap a tile to cut a new shape);
+  - the order dial.
+- **3D models stay** (medal hanger and grid shelf), each on a sunburst stage on its product page.
+- **Photos:** never upscale. `Annotated` caps a close-up at its real pixel width. Open gallery strips show the whole photo at 4:5.
+
 ## Working rules
 
 1. One task at a time; keep diffs small and scoped.
 2. Stop and ask before adding a dependency or changing scope.
 3. Tests first: `npm test` (unit + brand rules), `npm run test:build`, `npm run test:e2e` (Playwright, desktop + mobile).
-4. Colours, fonts and radii only via tokens in `src/styles/tokens.css`. The brand-rules test enforces it.
+4. Colours, fonts and shadows only via tokens in `src/styles/tokens.css`. The brand-rules test enforces it.
 5. Node 20 (`nvm use`). The system Node is too old.
 
 ## Plan

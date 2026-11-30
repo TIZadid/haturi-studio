@@ -21,7 +21,8 @@ test('navigation cycles keep one canvas and clean scroll triggers', async ({ pag
   await expect(page.locator('header')).toHaveCount(1);
   await page.evaluate(() => scrollTo(0, 0));
   await page.waitForTimeout(300);
-  await expect(page.locator('header')).toHaveAttribute('data-on-dark', '');
+  // the hero is a light sheet of paper, so the header is back to dark ink at the top
+  await expect(page.locator('header')).not.toHaveAttribute('data-on-dark', '');
   expect(await page.locator('.pin-spacer').count()).toBeLessThanOrEqual(1);
   expect(errors).toEqual([]);
 });

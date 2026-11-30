@@ -1,0 +1,21 @@
+---
+// Paper sunburst: alternating rays that turn very slowly behind a headline.
+interface Props { rays?: number; a?: string; b?: string; class?: string; swirl?: boolean }
+const { rays = 24, a = '--butter', b = '--bone', class: cls, swirl = false } = Astro.props;
+const wedges = Array.from({ length: rays }, (_, i) => {
+  const t0 = (i / rays) * Math.PI * 2, t1 = ((i + 0.5) / rays) * Math.PI * 2;
+  const p = (t: number) => `${(50 + 72 * Math.cos(t)).toFixed(2)} ${(50 + 72 * Math.sin(t)).toFixed(2)}`;
+  // a swirl bends each ray with a quadratic curve
+  const bend = (t: number) => `${(50 + 40 * Math.cos(t + 0.5)).toFixed(2)} ${(50 + 40 * Math.sin(t + 0.5)).toFixed(2)}`;
+  return swirl ? `M50 50 Q${bend(t0)} ${p(t0)} L${p(t1)} Q${bend(t1)} 50 50 Z` : `M50 50 L${p(t0)} L${p(t1)} Z`;
+});
+---
+<div class:list={['sunburst', cls]} aria-hidden="true" style={`--a:var(${a});--b:var(${b})`}>
+  <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><rect width="100" height="100" class="sb__ground" /><path d={wedges.join(' ')} class="sb__rays" /></svg>
+</div>
+<style>
+  .sunburst { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+  .sunburst svg { position: absolute; left: 50%; top: 50%; width: max(140vmax, 140%); height: max(140vmax, 140%); translate: -50% -50%; animation: spin 140s linear infinite; will-change: transform; }
+  .sb__ground { fill: var(--b); }
+  .sb__rays { fill: var(--a); opacity: 0.6; }
+</style>

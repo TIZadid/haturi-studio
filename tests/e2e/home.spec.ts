@@ -4,7 +4,7 @@ test.describe('home', () => {
   test('sections appear in the handoff order', async ({ page }) => {
     await page.goto('/');
     const ids = await page.locator('main section[id]').evaluateAll((s) => s.map((n) => n.id));
-    expect(ids).toEqual(['top', 'products', 'bento', 'problem', 'craft', 'order']);
+    expect(ids).toEqual(['top', 'products', 'bento', 'problem', 'craft', 'wall', 'order']);
   });
 
   test('one product row per product folder, linking to its page', async ({ page }) => {
@@ -34,10 +34,10 @@ test.describe('home', () => {
     await expect(page.locator('#top a[data-dm="instagram"]')).toBeVisible();
   });
 
-  test('each hero photo fills its panel', async ({ page }) => {
+  test('each hero photo fills its card frame', async ({ page }) => {
     await page.goto('/');
-    await page.waitForTimeout(1600);
-    for (const panel of await page.locator('#top [data-hero-panel]').all()) {
+    await page.waitForTimeout(2600);
+    for (const panel of await page.locator('#top [data-hero-panel] .pcard__photo').all()) {
       const box = (await panel.boundingBox())!;
       const img = (await panel.locator('img').boundingBox())!;
       expect(img.height).toBeGreaterThanOrEqual(box.height - 1);
@@ -174,7 +174,7 @@ test('a drift photo with keyboard focus is on screen and holds still', async ({ 
   const count = await tiles.count();
   for (const i of [count - 1, 1]) {
     await tiles.nth(i).focus();
-    await page.waitForTimeout(100);
+    await page.waitForTimeout(700); // a focused photo straightens out of its tilt first
     const a = (await tiles.nth(i).boundingBox())!;
     const vw = await page.evaluate(() => innerWidth);
     expect(a.x).toBeGreaterThanOrEqual(0);

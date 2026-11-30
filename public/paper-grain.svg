@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360">
+  <!-- paper: fine warm fibres only; no cloudy layer, so it never reads as stains -->
+  <filter id="f" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="7" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.36  0 0 0 0 0.25  0 0 0 0 0.16  0 0 0 -1.6 1"/>
+  </filter>
+  <rect width="360" height="360" filter="url(#f)" opacity="0.45"/>
+</svg>

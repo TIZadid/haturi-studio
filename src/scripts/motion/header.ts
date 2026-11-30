@@ -4,7 +4,7 @@ import { onPage } from './lifecycle';
 onPage(() => {
   const header = document.querySelector<HTMLElement>('[data-header]');
   if (!header) return;
-  const triggers = [...document.querySelectorAll<HTMLElement>('[data-ground="dark"]')].map((section) =>
+  const triggers = [...document.querySelectorAll<HTMLElement>('[data-ground="dark"], [data-ground="brick"]')].map((section) =>
     ScrollTrigger.create({
       trigger: section,
       start: 'top top+=32',

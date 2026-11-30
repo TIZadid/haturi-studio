@@ -1,51 +1,127 @@
 ---
 import DmButton from './DmButton.astro';
+import Cutout from './paper/Cutout.astro';
 const steps = [
   { n: '01', title: 'Send a DM.', body: 'On Instagram or Messenger. Tell us which piece.' },
   { n: '02', title: 'We confirm.', body: 'Availability, delivery and a date. No forms.' },
   { n: '03', title: 'It arrives.', body: 'Finished by hand in Dhaka, then sent your way.' },
 ];
+// the dial's numbers sit on a circle, 38 degrees apart
+const STEP_DEG = 38;
 ---
-<section id="order" class="section" data-ground="dark">
-  <div class="wrap order">
-    <p class="mono" data-reveal>[How to order] / Three steps</p>
-    <hr class="rule" data-reveal="rule" />
-    <h2 class="h-section" data-reveal>No cart. Just a message.</h2>
-    <ol class="steps" data-steps role="list">
-      {steps.map((s) => (
-        <li class="step" data-step>
-          <span class="mono">{s.n}</span>
-          <h3>{s.title}</h3>
-          <p>{s.body}</p>
-        </li>
-      ))}
-    </ol>
+<section id="order" class="section order" data-ground="brick" data-order>
+  <div class="wrap order__inner">
+    <div class="order__head">
+      <span class="tag" data-reveal>How to order / Three steps</span>
+      <h2 class="h-section" data-reveal>No cart. Just a message.</h2>
+    </div>
+
+    <div class="dial" data-dial style={`--step:${STEP_DEG}deg;--active:0`}>
+      <div class="dial__wheel" aria-hidden="true">
+        <span class="dial__ring"></span>
+        <Cutout name="sun" color="--peach" class="dial__sun" />
+        {steps.map((s, i) => (
+          <span class="dial__arm" style={`--i:${i}`} data-dial-num={i}><span class="dial__num">{s.n}</span></span>
+        ))}
+      </div>
+
+      <ol class="dial__steps" data-steps role="list">
+        {steps.map((s, i) => (
+          <li class="dial__step" data-step data-on={i === 0 ? '' : undefined}>
+            <span class="mono">Step {s.n}</span>
+            <h3>{s.title}</h3>
+            <p>{s.body}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="dial__controls">
+        <button type="button" class="dial__btn" data-dial-prev aria-label="Previous step">←</button>
+        {steps.map((s, i) => <button type="button" class="dial__dot mono" data-dial-go={i} aria-label={`Step ${s.n}: ${s.title}`} aria-pressed={i === 0 ? 'true' : 'false'}>{s.n}</button>)}
+        <button type="button" class="dial__btn" data-dial-next aria-label="Next step">→</button>
+      </div>
+    </div>
+
     <div class="order__cta"><DmButton /><span class="mono">Handmade in Dhaka / One at a time</span></div>
   </div>
 </section>
+
 <style>
-  .order { display: grid; gap: var(--space-8); }
-  .steps { list-style: none; display: grid; gap: var(--space-4); perspective: 1200px; }
-  .step { display: grid; gap: var(--space-4); padding: 28px; border: 1px solid var(--hairline-dark); }
-  .step h3 { font-size: 28px; }
-  .order__cta { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-6); }
-  @media (min-width: 900px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+  .order { overflow: clip; }
+  .order__inner { display: grid; gap: var(--space-12); }
+  .order__head { display: grid; gap: var(--space-4); justify-items: start; }
+  .order :global(.tag) { color: var(--bone); }
+
+  .dial { position: relative; display: grid; gap: var(--space-8); }
+  /* on phones the wheel leaves room at the side for the numbers riding its edge */
+  .dial { --wheel: min(60vw, 520px); }
+  .dial__wheel { position: relative; width: var(--wheel); aspect-ratio: 1; justify-self: center; rotate: calc(var(--active) * var(--step) * -1); transition: rotate 0.9s var(--ease-spring); }
+  .dial__ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--hairline-dark); }
+  .dial__ring::after { content: ""; position: absolute; inset: 14%; border-radius: 50%; border: 1px dashed var(--hairline-dark); }
+  .dial__sun { position: absolute; inset: 30%; animation: spin 40s linear infinite; }
+  /* each number rides at the end of an arm, and turns back the other way so it always reads upright */
+  .dial__arm { position: absolute; inset: 0; rotate: calc(var(--i) * var(--step)); opacity: 0.3; transition: opacity 0.5s; }
+  .dial__num {
+    position: absolute; left: 100%; top: 50%; translate: -30% -50%;
+    rotate: calc((var(--active) - var(--i)) * var(--step)); transition: rotate 0.9s var(--ease-spring);
+    font-family: var(--font-display); font-size: clamp(44px, 7vw, 84px); line-height: 1; color: var(--bone);
+  }
+  .dial[data-active='0'] [data-dial-num='0'], .dial[data-active='1'] [data-dial-num='1'], .dial[data-active='2'] [data-dial-num='2'] { opacity: 1; }
+
+  .dial__steps { list-style: none; display: grid; }
+  .dial__step { grid-area: 1 / 1; display: grid; gap: var(--space-3); opacity: 0; translate: 0 16px; transition: opacity 0.4s, translate 0.6s var(--ease-spring); pointer-events: none; }
+  .dial__step[data-on] { opacity: 1; translate: 0 0; pointer-events: auto; }
+  .dial__step h3 { font-family: var(--font-display); font-weight: 400; font-size: clamp(40px, 5vw, 72px); color: var(--bone); font-stretch: normal; }
+  .dial__step p { max-width: 32ch; font-size: clamp(19px, 1vw + 14px, 24px); color: var(--bone); }
+
+  .dial__controls { display: flex; gap: var(--space-2); align-items: center; }
+  .dial__btn, .dial__dot { min-width: 48px; min-height: 48px; border-radius: var(--radius-pill); border: 1.5px solid var(--hairline-dark); background: none; color: var(--bone); cursor: pointer; font-size: 18px; transition: background 0.25s, color 0.25s, scale 0.3s var(--ease-spring); }
+  .dial__dot { font-size: 12px; }
+  .dial__btn:hover, .dial__dot:hover { scale: 1.08; }
+  .dial__dot[aria-pressed='true'] { background: var(--bone); color: var(--brick); border-color: var(--bone); }
+
+  .order__cta { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: end; }
+
+  @media (min-width: 900px) {
+    .dial { grid-template-columns: 1fr 1fr; align-items: center; min-height: 560px; }
+    /* on wide screens the wheel hangs off the left edge, like a dial you turn */
+    .dial { --wheel: 520px; }
+    .dial__wheel { grid-row: 1 / 3; justify-self: start; margin-left: calc(-1 * var(--wheel) / 2); }
+    .dial__steps, .dial__controls { grid-column: 2; }
+  }
 </style>
+
 <script>
-  import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { gsap } from 'gsap';
   import { onPage } from '../scripts/motion/lifecycle';
   gsap.registerPlugin(ScrollTrigger);
-
   onPage(() => {
-    const mm = gsap.matchMedia();
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('[data-step]', {
-        rotationX: -60, transformOrigin: '50% 100%', autoAlpha: 0, y: 24,
-        duration: 0.8, ease: 'expo.out', stagger: 0.1,
-        scrollTrigger: { trigger: '[data-steps]', start: 'top 92%', once: true },
-      });
+    const dial = document.querySelector<HTMLElement>('[data-dial]');
+    if (!dial) return;
+    const steps = [...dial.querySelectorAll<HTMLElement>('[data-step]')];
+    const dots = [...dial.querySelectorAll<HTMLButtonElement>('[data-dial-go]')];
+    let active = 0;
+    let byHand = false;
+    const go = (i: number) => {
+      active = (i + steps.length) % steps.length;
+      dial.style.setProperty('--active', String(active));
+      dial.dataset.active = String(active);
+      steps.forEach((s, j) => s.toggleAttribute('data-on', j === active));
+      dots.forEach((d, j) => d.setAttribute('aria-pressed', String(j === active)));
+    };
+    go(0);
+    const ctrl = new AbortController();
+    const on = { signal: ctrl.signal };
+    const hand = (i: number) => { byHand = true; go(i); };
+    dial.querySelector('[data-dial-prev]')?.addEventListener('click', () => hand(active - 1), on);
+    dial.querySelector('[data-dial-next]')?.addEventListener('click', () => hand(active + 1), on);
+    dots.forEach((d, i) => d.addEventListener('click', () => hand(i), on));
+    // scrolling through the section turns the dial, until someone turns it by hand
+    const st = ScrollTrigger.create({
+      trigger: dial, start: 'top 70%', end: 'bottom 40%',
+      onUpdate: (self) => { if (!byHand) go(Math.min(steps.length - 1, Math.floor(self.progress * steps.length))); },
     });
-    return () => mm.revert();
+    return () => { st.kill(); ctrl.abort(); };
   });
 </script>

@@ -8,9 +8,10 @@ const { image, alt, callouts, code } = Astro.props;
 ---
 <section class="section" data-ground="white" data-annotated>
   <div class="wrap ann">
-    <p class="mono label" data-reveal>[Materials] / {code}</p>
-    <figure class="ann__figure">
-      <Picture src={image} alt={alt} widths={[640, 1280, 1920]} sizes="(min-width: 900px) 70vw, 92vw" formats={['avif', 'webp']} />
+    <span class="tag" data-reveal>Materials / {code}</span>
+    {/* never wider than the photo itself: a small close-up is shown small and sharp, not stretched and noisy */}
+    <figure class="ann__figure" style={`max-width:min(900px, ${Math.round(image.width / (image.width < 1200 ? 1 : 2))}px)`}>
+      <Picture src={image} alt={alt} widths={[480, 960, 1440].filter((w) => w <= image.width).concat(image.width < 480 ? [image.width] : [])} sizes={`(min-width: 900px) min(900px, ${image.width}px), 92vw`} formats={['avif', 'webp']} />
       {callouts.map((c, i) => (
         <span class:list={['callout', `callout--${c.side}`, c.x < 30 ? 'callout--start' : c.x > 70 ? 'callout--end' : '']} style={`left:${c.x}%;top:${c.y}%`} data-callout>
           <span class="callout__dot mono">{pad2(i + 1)}</span>
@@ -25,7 +26,7 @@ const { image, alt, callouts, code } = Astro.props;
 <style>
   .ann { display: grid; gap: var(--space-6); }
   .ann__figure { position: relative; max-width: 900px; margin-inline: auto; width: 100%; }
-  .ann__figure :global(img) { width: 100%; }
+  .ann__figure :global(img) { width: 100%; border-radius: var(--radius-card); box-shadow: var(--paper-shadow); }
   .callout { position: absolute; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, 0); }
   .callout--up { flex-direction: column-reverse; transform: translate(-50%, -100%); }
   /* near an edge the pill hangs inward so it never leaves the photo */

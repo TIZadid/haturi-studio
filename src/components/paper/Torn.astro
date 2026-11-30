@@ -1,0 +1,18 @@
+---
+// A torn paper edge: the next section's colour, ripped along the top (or bottom) of a section.
+import { mulberry32 } from '../../lib/random';
+interface Props { color?: string; seed?: number; flip?: boolean; class?: string }
+const { color = '--bone', seed = 4, flip = false, class: cls } = Astro.props;
+const rand = mulberry32(seed);
+let d = 'M0 40 L0 18';
+for (let x = 0; x <= 1200; x += 12 + rand() * 22) d += ` L${x.toFixed(1)} ${(6 + rand() * 18 + (rand() > 0.9 ? 8 : 0)).toFixed(1)}`;
+d += ' L1200 14 L1200 40 Z';
+---
+<svg class:list={['torn', { 'torn--flip': flip }, cls]} viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true" style={`--torn:var(${color})`}>
+  <path d={d} />
+</svg>
+<style>
+  .torn { display: block; width: 100%; height: clamp(16px, 2.4vw, 34px); margin-bottom: -1px; position: relative; z-index: 1; }
+  .torn path { fill: var(--torn); }
+  .torn--flip { rotate: 180deg; margin-bottom: 0; margin-top: -1px; }
+</style>

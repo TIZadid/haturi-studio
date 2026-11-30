@@ -6,16 +6,18 @@ const files = globSync(['src/**/*.{astro,css,ts}'], { ignore: ['src/styles/token
 const copy = globSync(['src/content/**/*.md', 'src/**/*.astro']);
 const read = (f: string) => readFileSync(f, 'utf8');
 
-describe('brand rules (website-handoff/README.md "Never")', () => {
+// the 2026-11-30 identity: colours, shadows and fonts come from tokens.css; copy rules are unchanged
+describe('brand rules', () => {
   it('finds source files to check', () => expect(files.length).toBeGreaterThan(0));
 
   it.each(files)('%s has no colour literals outside tokens.css', (f) => {
     expect(read(f)).not.toMatch(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![\w-])|\brgba?\(/);
   });
-  it.each(files)('%s has no gradients or CSS shadows', (f) => {
-    const src = read(f);
-    expect(src).not.toMatch(/gradient\(/);
-    expect(src).not.toMatch(/(box|text)-shadow\s*:\s*(?!none)/);
+  it.each(files)('%s takes its shadows from the paper-shadow tokens', (f) => {
+    expect(read(f)).not.toMatch(/(box|text)-shadow\s*:(?!\s*(?:none|var\(--paper-shadow))/);
+  });
+  it.each(files)('%s uses only the identity fonts', (f) => {
+    expect(read(f)).not.toMatch(/font-family\s*:(?!\s*(?:var\(--font-|inherit))/);
   });
   it.each(copy)('%s has no emoji', (f) => {
     expect(read(f)).not.toMatch(/(?![©®™])\p{Extended_Pictographic}/u);

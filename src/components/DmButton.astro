@@ -27,11 +27,11 @@ const { label = 'DM to order' } = Astro.props;
   }
   .dm__btn:hover { gap: var(--space-4); transform: translateY(-2px); }
   .dm__btn--solid { background: var(--color-ink-head); color: var(--color-cream); }
-  .dm__btn--solid:hover { color: var(--color-cream); }
+  .dm__btn--solid:hover { color: var(--color-cream); background: var(--brick); border-color: var(--brick); }
   .dm__btn:not(.dm__btn--solid):hover { background: var(--color-ink-head); color: var(--color-cream); }
-  :global([data-ground="dark"]) .dm__label { color: var(--color-on-dark-mono); }
-  :global([data-ground="dark"]) .dm__btn { border-color: var(--color-cream); color: var(--color-cream); }
-  :global([data-ground="dark"]) .dm__btn--solid { background: var(--color-cream); color: var(--color-dark); }
-  :global([data-ground="dark"]) .dm__btn--solid:hover { color: var(--color-dark); }
-  :global([data-ground="dark"]) .dm__btn:not(.dm__btn--solid):hover { background: var(--color-cream); color: var(--color-dark); }
+  :global(:is([data-ground="dark"], [data-ground="brick"])) .dm__label { color: var(--color-on-dark-mono); }
+  :global(:is([data-ground="dark"], [data-ground="brick"])) .dm__btn { border-color: var(--color-cream); color: var(--color-cream); }
+  :global(:is([data-ground="dark"], [data-ground="brick"])) .dm__btn--solid { background: var(--color-cream); color: var(--color-dark); }
+  :global(:is([data-ground="dark"], [data-ground="brick"])) .dm__btn--solid:hover { color: var(--color-dark); }
+  :global(:is([data-ground="dark"], [data-ground="brick"])) .dm__btn:not(.dm__btn--solid):hover { background: var(--color-cream); color: var(--color-dark); }
 </style>

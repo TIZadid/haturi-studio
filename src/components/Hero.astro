@@ -1,106 +1,168 @@
 ---
 import { Image, Picture } from 'astro:assets';
-import mark from '../assets/brand/mark-cream.png';
+import mark from '../assets/brand/mark-dark.png';
 import DmButton from './DmButton.astro';
+import Sunburst from './paper/Sunburst.astro';
+import Cutout from './paper/Cutout.astro';
+import type { CutoutName } from '../lib/cutouts';
 import { getProducts } from '../lib/products';
 import { pad2 } from '../lib/format';
-// every product gets a panel (up to three), so new pieces show up here on their own
-const panels = (await getProducts()).slice(0, 3);
+// every product gets a card (up to three), so new pieces show up here on their own
+const cards = (await getProducts()).slice(0, 3);
 const lines = ['Haturi', 'Studio'];
+// scattered paper cut-outs: [shape, colour, left %, top %, size vw, turn]
+const scraps: [CutoutName, string, number, number, number, number][] = [
+  ['blossom', '--peach', 6, 14, 9, -12], ['frond', '--moss', 84, 8, 10, 18], ['berries', '--cocoa', 90, 62, 6, 0],
+  ['sun', '--brick', 3, 70, 7, 10], ['kelp', '--pine', 72, 78, 6, -20], ['leaf', '--sand', 18, 84, 7, 30],
+  ['pebble', '--ink-blue', 60, 6, 4, 0], ['sprig', '--rust', 40, 88, 6, -8],
+];
 ---
-<section id="top" class="hero" data-ground="dark" data-hero>
-  <div class="hero__panels">
-    {panels.map((p, i) => (
-      <a class="panel" href={`/products/${p.id}`} data-hero-panel data-cursor="VIEW">
-        <div class="panel__media" data-hero-media>
-          <Picture src={p.data.cover ?? p.data.hero} alt={p.data.heroAlt} widths={[480, 800, 1200, 1800]} sizes={`(min-width: 900px) ${Math.round(100 / panels.length) + 10}vw, ${Math.round(100 / panels.length)}vw`} formats={['avif', 'webp']} loading="eager" fetchpriority={i === 0 ? 'high' : 'auto'} />
-        </div>
-        <span class="panel__scrim" aria-hidden="true"></span>
-        <span class="panel__label mono"><span class="panel__rule" aria-hidden="true"></span><span class="panel__n">[{pad2(i + 1)}] </span>{p.data.name}<span class="panel__aud"> / {p.data.audience}</span> <span class="panel__arrow" aria-hidden="true">→</span></span>
-      </a>
+<section id="top" class="hero" data-ground="cream" data-hero>
+  <Sunburst rays={28} a="--butter" b="--bone" />
+  <div class="hero__scraps" data-scraps>
+    {scraps.map(([n, color, x, y, size, turn]) => (
+      <Cutout name={n} color={color} class="scrap" data-scrap style={`left:${x}%;top:${y}%;width:${size}vw;--turn:${turn}deg`} />
     ))}
   </div>
+
   <div class="hero__block" data-hero-block>
-    <Image src={mark} alt="" width={56} class="hero__mark hammer" data-hero-mark />
+    <Image src={mark} alt="" width={64} class="hero__mark hammer" data-hero-mark />
     <h1 class="h-hero" aria-label="Haturi Studio">
       {lines.map((line) => (
         <span class="line" aria-hidden="true">{[...line].map((c) => <span class="char" data-hero-char>{c}</span>)}</span>
       ))}
     </h1>
-    <hr class="rule hero__rule" data-hero-rule />
+    <p class="hero__script script" data-hero-meta>made by hand in Dhaka</p>
     <div class="hero__meta" data-hero-meta>
       <p class="mono">Minimal pieces for the things you keep</p>
-      <p class="mono">Handmade in Dhaka</p>
       <div class="hero__cta"><DmButton /></div>
     </div>
+  </div>
+
+  <div class="hero__cards">
+    {cards.map((p, i) => (
+      <a class="pcard" href={`/products/${p.id}`} data-hero-panel data-cursor="VIEW" style={`--i:${i}`}>
+        <span class="pcard__photo">
+          <Picture src={p.data.hero} alt={p.data.heroAlt} widths={[320, 520, 760]} sizes="(min-width: 900px) 18vw, 42vw" formats={['avif', 'webp']} loading="eager" fetchpriority={i === 0 ? 'high' : 'auto'} />
+        </span>
+        <span class="pcard__label"><span class="mono">{pad2(i + 1)} / {p.data.code}</span><span class="pcard__name">{p.data.name}</span></span>
+      </a>
+    ))}
   </div>
 </section>
 
 <style>
-  .hero { position: relative; height: 100svh; min-height: 620px; overflow: clip; }
-  .hero__panels { position: absolute; inset: 0; display: flex; }
-  .panel { position: relative; flex: 1 1 0; overflow: clip; transition: flex-grow 0.8s var(--ease-out); }
-  .panel__media, .panel__scrim { position: absolute; inset: 0; }
-  .panel__media :global(picture) { height: 100%; }
-  .panel__media :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
-  .panel__scrim { background: var(--scrim); transition: opacity 0.6s var(--ease-out); }
-  .panel__label {
-    position: absolute; left: var(--space-3); bottom: var(--space-4); z-index: 2; max-width: calc(100% - var(--space-6));
-    display: flex; align-items: center; gap: var(--space-2); white-space: nowrap;
-    color: var(--color-cream); font-size: 10px; letter-spacing: 0.12em;
-  }
-  .panel__rule, .panel__n, .panel__aud { display: none; }
-  .panel__rule { width: 32px; border-top: 1px solid var(--hairline-dark); transition: width 0.6s var(--ease-out); }
-  .panel__arrow { transition: transform 0.4s var(--ease-out); }
-  .panel:hover .panel__rule { width: 64px; }
-  .panel:hover .panel__arrow { transform: translateX(6px); }
-  .panel:hover .panel__media :global(img) { transform: scale(1.04); }
-  .panel:hover .panel__scrim { opacity: 0.55; }
+  .hero { position: relative; min-height: max(100svh, 680px); overflow: clip; display: grid; align-items: center; padding: calc(var(--header-h) + var(--space-8)) var(--gutter) var(--space-12); }
+  .hero__scraps { position: absolute; inset: 0; z-index: 1; }
+  .scrap { position: absolute; min-width: 44px; rotate: var(--turn); cursor: grab; touch-action: none; filter: drop-shadow(0 6px 6px color-mix(in oklab, var(--cocoa) 22%, transparent)); transition: scale 0.3s var(--ease-spring); }
+  .scrap:hover { scale: 1.08; }
+  .scrap[data-held] { cursor: grabbing; scale: 1.15; z-index: 5; }
 
-  .hero__block {
-    position: absolute; inset: 0; z-index: 3; pointer-events: none;
-    display: grid; place-content: center; justify-items: center; gap: var(--space-4);
-    padding-inline: var(--gutter); text-align: center;
-  }
-  .hero__mark { height: 52px; width: auto; pointer-events: auto; }
-  h1 { display: grid; justify-items: center; color: var(--color-cream); text-transform: uppercase; }
-  .line { display: block; overflow: hidden; padding-bottom: 0.06em; }
+  .hero__block { position: relative; z-index: 2; display: grid; justify-items: center; gap: var(--space-4); text-align: center; pointer-events: none; }
+  .hero__mark { height: 60px; width: auto; pointer-events: auto; }
+  h1 { display: grid; justify-items: center; color: var(--soot); }
+  .line { display: block; overflow: hidden; padding: 0.04em 0.06em 0.1em; }
   .char { display: inline-block; }
-  .hero__rule { width: 120px; }
-  .hero__meta { display: grid; justify-items: center; gap: var(--space-2); }
-  .hero__cta { pointer-events: auto; margin-top: var(--space-4); }
+  .hero__script { font-size: clamp(26px, 3vw, 44px); color: var(--brick); rotate: -4deg; margin-top: calc(-1 * var(--space-4)); }
+  .hero__meta { display: grid; justify-items: center; gap: var(--space-4); }
+  .hero__cta { pointer-events: auto; }
   .hero__cta :global(.dm__label) { display: none; }
 
+  .hero__cards { position: relative; z-index: 3; display: flex; justify-content: center; gap: var(--space-4); margin-top: var(--space-8); }
+  .pcard {
+    display: grid; gap: var(--space-2); width: min(42vw, 220px); padding: 10px 10px 14px;
+    background: var(--color-bg); border-radius: var(--radius-card); box-shadow: var(--paper-shadow);
+    color: var(--soot); rotate: calc((var(--i) - 0.5) * 7deg);
+    transition: rotate 0.5s var(--ease-spring), translate 0.5s var(--ease-spring), box-shadow 0.4s;
+  }
+  .pcard:hover, .pcard:focus-visible { rotate: 0deg; translate: 0 -10px; box-shadow: var(--paper-shadow-lift); color: var(--soot); }
+  .pcard__photo { display: block; overflow: clip; border-radius: var(--radius-photo); aspect-ratio: 4 / 5; }
+  .pcard__photo :global(picture), .pcard__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .pcard__label { display: flex; flex-direction: column; gap: 2px; padding-inline: 4px; }
+  .pcard__label .mono { color: var(--brass); font-size: 10px; }
+  .pcard__name { font-family: var(--font-heading); font-weight: 750; font-size: 20px; line-height: 1.05; letter-spacing: -0.02em; }
+
   @media (min-width: 900px) {
-    .panel:hover { flex-grow: 1.3; }
-    .panel__label { left: var(--gutter); bottom: var(--space-8); font-size: var(--text-mono); letter-spacing: var(--track-mono); }
-    .panel__rule { display: block; }
-    .panel__n, .panel__aud { display: inline; }
+    .hero { grid-template-columns: 1fr; }
+    .hero__cards { position: absolute; inset: 0; margin: 0; pointer-events: none; }
+    .pcard { position: absolute; pointer-events: auto; width: clamp(180px, 15vw, 250px); }
+    .pcard:nth-child(1) { left: 7%; top: 30%; rotate: -8deg; }
+    .pcard:nth-child(2) { right: 7%; top: 24%; rotate: 7deg; }
+    .pcard:nth-child(3) { right: 22%; bottom: 6%; rotate: -4deg; }
+    .pcard:hover, .pcard:focus-visible { rotate: 0deg; }
   }
 </style>
 
 <script>
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
-  import { onPage } from '../scripts/motion/lifecycle';
+  import { onPage, reducedMotion } from '../scripts/motion/lifecycle';
   gsap.registerPlugin(ScrollTrigger);
 
   onPage(() => {
     const hero = document.querySelector<HTMLElement>('[data-hero]');
     if (!hero) return;
+    const ctrl = new AbortController();
+    const on = { signal: ctrl.signal };
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       gsap.timeline({ defaults: { ease: 'expo.out' } })
-        .from('[data-hero-panel]', { clipPath: 'inset(50% 0% 50% 0%)', duration: 1.2, stagger: 0.12, ease: 'expo.inOut' })
-        .fromTo('[data-hero-mark]', { rotation: -40, transformOrigin: '75% 85%' }, { rotation: 8, duration: 0.3, ease: 'power3.in' }, '-=0.5')
+        .from('[data-scrap]', { scale: 0, rotation: -90, duration: 0.9, stagger: 0.05, ease: 'back.out(2)' })
+        .fromTo('[data-hero-mark]', { rotation: -40, transformOrigin: '75% 85%' }, { rotation: 8, duration: 0.3, ease: 'power3.in' }, 0.2)
         .to('[data-hero-mark]', { rotation: 0, duration: 0.9, ease: 'elastic.out(1, 0.35)' })
-        .from('[data-hero-rule]', { scaleX: 0, duration: 0.8 }, '<')
-        .from('[data-hero-char]', { yPercent: 110, duration: 0.9, stagger: 0.03 }, '<0.05')
-        .from('[data-hero-meta] > *', { autoAlpha: 0, y: 12, stagger: 0.08, duration: 0.7 }, '-=0.6');
-      // gentle parallax; the title lifts away as the hero scrolls out
-      gsap.to('[data-hero-media]', { yPercent: 8, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-      gsap.to('[data-hero-block]', { yPercent: -18, autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: hero, start: '20% top', end: '75% top', scrub: true } });
+        .from('[data-hero-char]', { yPercent: 115, rotation: 8, duration: 0.9, stagger: 0.035, ease: 'back.out(1.6)' }, '<0.05')
+        .from('[data-hero-meta]', { autoAlpha: 0, y: 14, stagger: 0.08, duration: 0.7 }, '-=0.6')
+        .from('[data-hero-panel]', { y: 80, autoAlpha: 0, duration: 1, stagger: 0.1, ease: 'back.out(1.4)' }, '-=0.7');
+      // the title lifts away as the hero scrolls out
+      gsap.to('[data-hero-block]', { yPercent: -16, autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: hero, start: '25% top', end: '80% top', scrub: true } });
     }, hero);
-    return () => mm.revert();
+
+    // the cut-outs lean away from the pointer, and can be picked up and thrown
+    const scraps = [...hero.querySelectorAll<SVGElement>('[data-scrap]')];
+    const state = scraps.map((el, i) => ({ el, x: 0, y: 0, vx: 0, vy: 0, depth: 0.4 + (i % 4) * 0.25, held: false }));
+    let px = 0, py = 0;
+    if (!reducedMotion()) {
+      hero.addEventListener('pointermove', (e) => {
+        const r = hero.getBoundingClientRect();
+        px = (e.clientX - r.left) / r.width - 0.5; py = (e.clientY - r.top) / r.height - 0.5;
+      }, on);
+    }
+    state.forEach((s) => {
+      let last = { x: 0, y: 0, t: 0 };
+      s.el.addEventListener('pointerdown', (e) => {
+        s.held = true; s.el.dataset.held = ''; s.el.setPointerCapture(e.pointerId);
+        last = { x: e.clientX, y: e.clientY, t: performance.now() };
+      }, on);
+      s.el.addEventListener('pointermove', (e) => {
+        if (!s.held) return;
+        const now = performance.now(), dt = Math.max(now - last.t, 1);
+        s.x += e.clientX - last.x; s.y += e.clientY - last.y;
+        s.vx = ((e.clientX - last.x) / dt) * 16; s.vy = ((e.clientY - last.y) / dt) * 16;
+        last = { x: e.clientX, y: e.clientY, t: now };
+      }, on);
+      const drop = () => { s.held = false; delete s.el.dataset.held; };
+      s.el.addEventListener('pointerup', drop, on);
+      s.el.addEventListener('pointercancel', drop, on);
+    });
+    let onScreen = true;
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; });
+    io.observe(hero);
+    const tick = () => {
+      if (!onScreen) return;
+      const h = hero.clientHeight;
+      for (const s of state) {
+        if (!s.held && (Math.abs(s.vx) > 0.05 || Math.abs(s.vy) > 0.05)) {
+          s.x += s.vx; s.y += s.vy; s.vx *= 0.9; s.vy *= 0.9;
+          // keep thrown scraps on the paper (measured only while a scrap is flying)
+          const r = s.el.getBoundingClientRect(), hr = hero.getBoundingClientRect();
+          if (r.left < hr.left - r.width / 2 || r.right > hr.right + r.width / 2) s.vx *= -0.6;
+          if (r.top < hr.top || r.bottom > hr.top + h) s.vy *= -0.6;
+        }
+        const lean = s.held ? 0 : 1;
+        s.el.style.translate = `${s.x - px * 40 * s.depth * lean}px ${s.y - py * 40 * s.depth * lean}px`;
+      }
+    };
+    gsap.ticker.add(tick);
+    return () => { gsap.ticker.remove(tick); io.disconnect(); ctrl.abort(); mm.revert(); };
   });
 </script>

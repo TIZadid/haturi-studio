@@ -1,9 +1,13 @@
 ---
 import { igProfile, site } from '../config/site';
+import Torn from './paper/Torn.astro';
+import Cutout from './paper/Cutout.astro';
 const year = new Date().getFullYear();
 const word = 'Haturi Studio.';
 ---
 <footer class="footer" data-ground="dark">
+  <Torn color="--soot" seed={9} class="footer__torn" />
+  <div class="footer__scraps" aria-hidden="true"><Cutout name="blossom" color="--peach" class="fs fs--1" /><Cutout name="frond" color="--moss" class="fs fs--2" /><Cutout name="sun" color="--brick" class="fs fs--3" /></div>
   <div class="wrap fit">
     <a href="#top" class="totop" data-to-top data-cursor="TOP" aria-label="Haturi Studio. Back to top">
       <span class="wordmark footer__word" data-reveal aria-hidden="true">{[...word].map((c, i) => <span class="ch" style={`--i:${i}`}>{c === ' ' ? ' ' : c}</span>)}</span>
@@ -18,11 +22,23 @@ const word = 'Haturi Studio.';
   </div>
 </footer>
 <style>
-  .footer { padding-block: var(--space-8) var(--space-8); }
+  .footer { padding-block: var(--space-16) var(--space-8); }
+  .footer :global(.footer__torn) { position: absolute; left: 0; right: 0; bottom: 100%; }
+  .footer__scraps { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+  .footer__scraps :global(.fs) { position: absolute; width: clamp(60px, 9vw, 130px); opacity: 0.9; animation: bob 6s ease-in-out infinite alternate; }
+  .footer__scraps :global(.fs--1) { right: 6%; top: 10%; }
+  .footer__scraps :global(.fs--2) { right: 24%; top: 4%; animation-delay: -2s; width: clamp(50px, 6vw, 90px); }
+  .footer__scraps :global(.fs--3) { left: 60%; top: 6%; animation-delay: -4s; width: clamp(36px, 4vw, 60px); }
+  @keyframes bob { from { translate: 0 0; rotate: -6deg; } to { translate: 0 -14px; rotate: 6deg; } }
   .totop { display: grid; gap: var(--space-2); margin-bottom: var(--space-8); color: var(--color-cream); }
   .footer__word { display: block; color: var(--color-cream); font-size: min(176px, 13.5cqi); }
   .ch { display: inline-block; transition: transform 0.5s var(--ease-out), color 0.3s; transition-delay: calc(var(--i) * 25ms); }
-  .totop:hover .ch { transform: translateY(-0.12em); color: var(--color-accent-2-300); }
+  /* each letter jumps in a different paper colour */
+  .totop:hover .ch { transform: translateY(-0.12em) rotate(-4deg); }
+  .totop:hover .ch:nth-child(4n + 1) { color: var(--peach); }
+  .totop:hover .ch:nth-child(4n + 2) { color: var(--butter); }
+  .totop:hover .ch:nth-child(4n + 3) { color: var(--mist); }
+  .totop:hover .ch:nth-child(4n) { color: var(--moss); }
   .totop__label { opacity: 0; transform: translateY(6px); transition: opacity 0.3s, transform 0.4s var(--ease-out); color: var(--color-on-dark-mono); }
   .totop:hover .totop__label, .totop:focus-visible .totop__label { opacity: 1; transform: none; }
   @media (hover: none) { .totop__label { opacity: 1; transform: none; } }
