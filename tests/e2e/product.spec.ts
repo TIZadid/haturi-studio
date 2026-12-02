@@ -78,7 +78,7 @@ test('the whole sketch and its labels fit on screen while pinned', async ({ page
 });
 
 test.describe('in-place gallery', () => {
-  const strips = (page: import('@playwright/test').Page) => page.locator('[data-gallery] [data-strip]');
+  const strips = (page: import('@playwright/test').Page) => page.locator('#gallery [data-strip]');
 
   test('opens a strip on hover and shows its caption', async ({ page, isMobile }) => {
     test.skip(isMobile, 'hover is desktop only');
@@ -96,6 +96,24 @@ test.describe('in-place gallery', () => {
     await page.waitForTimeout(900);
     const open = (await s.nth(2).boundingBox())!, closed = (await s.nth(0).boundingBox())!;
     expect(open.width).toBeGreaterThan(closed.width * 3);
+  });
+
+  test('owners photos follow the piece in their own gallery', async ({ page }) => {
+    await page.goto('/products/medal-hanger');
+    const owners = page.locator('#owners');
+    await expect(owners.locator('.tag')).toHaveText('On their walls');
+    const order = await page.evaluate(() => {
+      const g = document.querySelector('#gallery')!, o = document.querySelector('#owners')!;
+      return !!(g.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    expect(order).toBe(true);
+    const os = owners.locator('[data-strip]');
+    expect(await os.count()).toBeGreaterThan(1);
+    await os.nth(1).scrollIntoViewIfNeeded();
+    await os.nth(1).click();
+    await expect(os.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    // opening an owner photo leaves the product gallery as it was
+    await expect(strips(page).nth(0)).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('is keyboard operable', async ({ page, isMobile }) => {

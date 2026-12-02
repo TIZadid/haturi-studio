@@ -15,17 +15,17 @@ const ticks = Array.from({ length: 39 }, (_, i) => 4 + i * 8);
 // [name, desktop x y w turn, phone x y w turn] (percent of the board; turn in degrees)
 type Spot = [x: number, y: number, w: number, r: number];
 const tools: { id: string; name: string; d: Spot; m: Spot }[] = [
-  { id: 'saw', name: 'Hand saw', d: [3, 5, 25, 0], m: [4, 2, 58, 0] },
-  { id: 'chisel', name: 'Chisel', d: [4, 29, 17, 0], m: [4, 12, 44, 0] },
-  { id: 'square', name: 'Try square', d: [5, 47, 12, 0], m: [54, 12, 18, 0] },
-  { id: 'hooks', name: 'Brass hooks', d: [22, 46, 5, 0], m: [80, 13, 12, 0] },
-  { id: 'screws', name: 'Screws', d: [20, 70, 8, 0], m: [76, 4, 18, 0] },
-  { id: 'rule', name: 'Folding rule', d: [4, 86, 30, 0], m: [4, 94, 66, 0] },
-  { id: 'pencil', name: 'Pencil', d: [38, 90, 22, 0], m: [4, 87.5, 50, 0] },
-  { id: 'tape', name: 'Tape', d: [66, 5, 9, 0], m: [73, 89, 17, 0] },
-  { id: 'hammer', name: 'Claw hammer', d: [79, 6, 7, 0], m: [60, 72, 9, 0] },
-  { id: 'mallet', name: 'Mallet', d: [90, 30, 6, 0], m: [84, 71, 10, 0] },
-  { id: 'paper', name: 'Sandpaper', d: [80, 66, 10, 0], m: [6, 73, 18, 0] },
+  { id: 'saw', name: 'Hand saw', d: [3, 5, 25, 0], m: [5, 2, 52, 0] },
+  { id: 'chisel', name: 'Chisel', d: [4, 29, 17, 0], m: [6, 19, 38, 0] },
+  { id: 'square', name: 'Try square', d: [5, 47, 12, 0], m: [74, 80, 19, 0] },
+  { id: 'hooks', name: 'Brass hooks', d: [22, 46, 5, 0], m: [83, 61, 9, 0] },
+  { id: 'screws', name: 'Screws', d: [20, 70, 8, 0], m: [57, 17.5, 17, 0] },
+  { id: 'rule', name: 'Folding rule', d: [4, 86, 30, 0], m: [6, 93, 64, 0] },
+  { id: 'pencil', name: 'Pencil', d: [38, 90, 22, 0], m: [6, 83, 46, 0] },
+  { id: 'tape', name: 'Tape', d: [66, 5, 9, 0], m: [73, 1.7, 20, 0] },
+  { id: 'hammer', name: 'Claw hammer', d: [79, 6, 7, 0], m: [8, 37, 8, 0] },
+  { id: 'mallet', name: 'Mallet', d: [90, 30, 6, 0], m: [82, 37, 10, 0] },
+  { id: 'paper', name: 'Sandpaper', d: [80, 66, 10, 0], m: [5, 61, 15, 0] },
 ];
 const spot = (k: 'd' | 'm', s: Spot) => `--${k}x:${s[0]}%;--${k}y:${s[1]}%;--${k}w:${s[2]}%;--${k}r:${s[3]}deg`;
 ---
@@ -89,22 +89,22 @@ const spot = (k: 'd' | 'm', s: Spot) => `--${k}x:${s[0]}%;--${k}y:${s[1]}%;--${k
 
 <style>
   .bench { padding-block: var(--space-16); }
-  .board { position: relative; aspect-ratio: 10 / 18; container-type: inline-size; }
+  .board { position: relative; aspect-ratio: 10 / 15; container-type: inline-size; }
   .lockup {
-    position: absolute; left: 50%; top: 47%; translate: -50% -50%; width: 84%;
+    position: absolute; left: 50%; top: 55%; translate: -50% -50%; width: 52%;
     display: grid; justify-items: center; text-align: center; color: var(--bone);
   }
-  .lockup__top { color: var(--butter); letter-spacing: 0.3em; }
-  .lockup__mark { height: clamp(56px, 16cqi, 120px); width: auto; margin-block: 6px 2px; }
-  .lockup__name { font-family: var(--font-display); font-weight: 400; font-size: clamp(64px, 24cqi, 200px); line-height: 0.82; letter-spacing: -0.01em; color: var(--bone); }
-  .lockup__studio { margin-top: 0.6em; font-size: clamp(14px, 3.6cqi, 22px); letter-spacing: 0.6em; margin-right: -0.6em; color: var(--bone); }
-  .lockup__script { font-size: clamp(26px, 7cqi, 52px); color: var(--butter); rotate: -5deg; margin-top: 4px; }
-  .lockup__badges { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); }
+  .lockup__top { color: var(--butter); letter-spacing: 0.2em; font-size: 11px; }
+  .lockup__mark { height: clamp(36px, 11cqi, 120px); width: auto; margin-block: 6px 2px; }
+  .lockup__name { font-family: var(--font-display); font-weight: 400; font-size: clamp(40px, 13cqi, 200px); line-height: 0.82; letter-spacing: -0.01em; color: var(--bone); }
+  .lockup__studio { margin-top: 0.6em; font-size: clamp(11px, 3.2cqi, 22px); letter-spacing: 0.45em; margin-right: -0.45em; color: var(--bone); }
+  .lockup__script { font-size: clamp(18px, 5.6cqi, 52px); color: var(--butter); rotate: -5deg; margin-top: 4px; }
+  .lockup__badges { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
   .badge { display: grid; place-items: center; color: var(--bone); }
-  .badge .mono, .badge.mono { color: var(--bone); font-size: 11px; }
-  .badge--diamond { width: 40px; aspect-ratio: 1; border: 1.5px solid var(--bone); rotate: 45deg; }
+  .badge .mono, .badge.mono { color: var(--bone); font-size: 10px; }
+  .badge--diamond { width: 30px; aspect-ratio: 1; border: 1.5px solid var(--bone); rotate: 45deg; }
   .badge--diamond span { rotate: -45deg; }
-  .badge--oval { padding: 7px 14px; border: 1.5px solid var(--bone); border-radius: 50%; }
+  .badge--oval { white-space: nowrap; padding: 5px 10px; border: 1.5px solid var(--bone); border-radius: 50%; }
 
   .tool { position: absolute; left: var(--mx); top: var(--my); width: var(--mw); rotate: var(--mr); margin: 0; filter: drop-shadow(0 5px 4px color-mix(in oklab, var(--wine) 55%, transparent)); transition: translate 0.35s var(--ease-spring), filter 0.35s; }
   .tool svg { display: block; width: 100%; overflow: visible; }
@@ -135,7 +135,12 @@ const spot = (k: 'd' | 'm', s: Spot) => `--${k}x:${s[0]}%;--${k}y:${s[1]}%;--${k
     .lockup { top: 50%; width: 34%; translate: -50% -54%; }
     .lockup__name { font-size: clamp(80px, 11cqi, 190px); }
     .lockup__mark { height: clamp(60px, 6cqi, 110px); }
-    .lockup__studio { margin-top: 0.6em; font-size: clamp(14px, 1.5cqi, 22px); }
+    .lockup__top { font-size: var(--text-mono); letter-spacing: 0.3em; }
+    .lockup__studio { margin-top: 0.6em; font-size: clamp(14px, 1.5cqi, 22px); letter-spacing: 0.6em; margin-right: -0.6em; }
+    .lockup__badges { gap: var(--space-3); margin-top: var(--space-3); }
+    .badge .mono, .badge.mono { font-size: 11px; }
+    .badge--diamond { width: 40px; }
+    .badge--oval { padding: 7px 14px; }
     .lockup__script { font-size: clamp(26px, 3cqi, 48px); }
     .tool { left: var(--dx); top: var(--dy); width: var(--dw); rotate: var(--dr); }
   }

@@ -26,7 +26,8 @@ const next = neighbours(all, id)!.next;
     {data.callouts.length > 0 && <Annotated image={data.closeup ?? data.hero} alt={data.heroAlt} callouts={data.callouts} code={data.code} />}
     {data.sketch && <Sketch src={data.sketch.src} caption={data.sketch.caption} labels={data.sketch.labels} code={data.code} alt={`Pencil line drawing of the ${data.name}.`} />}
     <SpecSheet product={product}><Content /></SpecSheet>
-    {data.gallery.length > 0 && <Gallery images={data.gallery} />}
+    {data.gallery.length > 0 && <Gallery images={data.gallery} label="The piece" id="gallery" />}
+    {data.owners.length > 0 && <Gallery images={data.owners} label="On their walls" id="owners" />}
     {next.id !== id && <NextProduct product={next} />}
   </main>
   <StickyDm name={data.name} />

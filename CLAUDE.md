@@ -40,7 +40,7 @@ The owner asked for a new identity: modern, retro and tactile, with paper, cut-o
   - a drifting band of cut-out tiles (decoration only: the owner's pattern references are not a product, so no feature or copy implies they are);
   - the order dial.
 - **3D models stay** (medal hanger and grid shelf), each on a sunburst stage on its product page.
-- **Photos:** never upscale. `Annotated` caps a close-up at its real pixel width. Open gallery strips show the whole photo at 4:5.
+- **Photos:** never upscale. Product pages have two galleries: `gallery` (the piece itself, studio shots first) and `owners` (photos from people who own it, "On their walls", last). `Annotated` caps a close-up at its real pixel width. Open gallery strips show the whole photo at 4:5.
 
 ## Working rules
 

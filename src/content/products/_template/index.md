@@ -14,7 +14,8 @@ heroAlt: Describe the photo.
 specs:
   - { label: Wood, value: "Teak" }
 # Optional:
-# gallery: [{ src: ./g-1.jpg, alt: "..." }]
+# gallery: [{ src: ./g-1.jpg, alt: "..." }]   # photos of the piece
+# owners: [{ src: ./o-1.jpg, alt: "..." }]    # photos from people who own it, shown last
 # closeup: ./closeup.jpg                               # tight crop of the piece for the labels
 # callouts: [{ label: Teak, x: 50, y: 20, side: up }]   # x/y are % of closeup.jpg (or hero.jpg)
 # cover: ./cover.jpg                                   # high-res photo for the home hero panel
