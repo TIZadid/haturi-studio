@@ -25,21 +25,18 @@ const STEP_DEG = 38;
         ))}
       </div>
 
+      <!-- all three steps are always on the page; the one in view is lit and the dial turns to it -->
       <ol class="dial__steps" data-steps role="list">
         {steps.map((s, i) => (
-          <li class="dial__step" data-step data-on={i === 0 ? '' : undefined}>
-            <span class="mono">Step {s.n}</span>
-            <h3>{s.title}</h3>
-            <p>{s.body}</p>
+          <li class="dial__step" data-step={i} data-on={i === 0 ? '' : undefined}>
+            <span class="dial__badge" aria-hidden="true">{s.n}</span>
+            <div class="dial__text">
+              <h3><span class="sr-only">Step {s.n}: </span>{s.title}</h3>
+              <p>{s.body}</p>
+            </div>
           </li>
         ))}
       </ol>
-
-      <div class="dial__controls">
-        <button type="button" class="dial__btn" data-dial-prev aria-label="Previous step">←</button>
-        {steps.map((s, i) => <button type="button" class="dial__dot mono" data-dial-go={i} aria-label={`Step ${s.n}: ${s.title}`} aria-pressed={i === 0 ? 'true' : 'false'}>{s.n}</button>)}
-        <button type="button" class="dial__btn" data-dial-next aria-label="Next step">→</button>
-      </div>
     </div>
 
     <div class="order__cta"><DmButton /><span class="mono">Designed and made in Dhaka</span></div>
@@ -54,7 +51,7 @@ const STEP_DEG = 38;
 
   .dial { position: relative; display: grid; gap: var(--space-8); }
   /* on phones the wheel leaves room at the side for the numbers riding its edge */
-  .dial { --wheel: min(60vw, 520px); }
+  .dial { --wheel: min(44vw, 520px); }
   .dial__wheel { position: relative; width: var(--wheel); aspect-ratio: 1; justify-self: center; rotate: calc(var(--active) * var(--step) * -1); transition: rotate 0.9s var(--ease-spring); }
   .dial__ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--hairline-dark); }
   .dial__ring::after { content: ""; position: absolute; inset: 14%; border-radius: 50%; border: 1px dashed var(--hairline-dark); }
@@ -68,17 +65,21 @@ const STEP_DEG = 38;
   }
   .dial[data-active='0'] [data-dial-num='0'], .dial[data-active='1'] [data-dial-num='1'], .dial[data-active='2'] [data-dial-num='2'] { opacity: 1; }
 
-  .dial__steps { list-style: none; display: grid; }
-  .dial__step { grid-area: 1 / 1; display: grid; gap: var(--space-3); opacity: 0; translate: 0 16px; transition: opacity 0.4s, translate 0.6s var(--ease-spring); pointer-events: none; }
-  .dial__step[data-on] { opacity: 1; translate: 0 0; pointer-events: auto; }
-  .dial__step h3 { font-family: var(--font-display); font-weight: 400; font-size: clamp(40px, 5vw, 72px); color: var(--bone); font-stretch: normal; }
-  .dial__step p { max-width: 32ch; font-size: clamp(19px, 1vw + 14px, 24px); color: var(--bone); }
-
-  .dial__controls { display: flex; gap: var(--space-2); align-items: center; }
-  .dial__btn, .dial__dot { min-width: 48px; min-height: 48px; border-radius: var(--radius-pill); border: 1.5px solid var(--hairline-dark); background: none; color: var(--bone); cursor: pointer; font-size: 18px; transition: background 0.25s, color 0.25s, scale 0.3s var(--ease-spring); }
-  .dial__dot { font-size: var(--text-mono); }
-  .dial__btn:hover, .dial__dot:hover { scale: 1.08; }
-  .dial__dot[aria-pressed='true'] { background: var(--bone); color: var(--brick); border-color: var(--bone); }
+  /* a short numbered timeline: every step readable at once, a line joining the numbers */
+  .dial__steps { --steps-gap: var(--space-6); list-style: none; display: grid; gap: var(--steps-gap); position: relative; }
+  /* the dashed line runs from each number down to the next one */
+  .dial__step:not(:last-child)::before { content: ""; position: absolute; left: 23px; top: 48px; bottom: calc(-1 * var(--steps-gap)); border-left: 1.5px dashed var(--hairline-dark); }
+  .dial__step { position: relative; display: grid; grid-template-columns: 48px 1fr; gap: var(--space-4); align-items: start; cursor: default; }
+  .dial__badge {
+    display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--hairline-dark);
+    background: var(--brick); color: var(--bone); font-family: var(--font-label); font-weight: 650; font-size: var(--text-mono);
+    transition: background 0.3s, color 0.3s, border-color 0.3s, scale 0.4s var(--ease-spring);
+  }
+  .dial__text { display: grid; gap: var(--space-1); opacity: 0.72; transition: opacity 0.4s; }
+  .dial__step[data-on] .dial__text { opacity: 1; }
+  .dial__step[data-on] .dial__badge { background: var(--bone); color: var(--brick); border-color: var(--bone); scale: 1.08; }
+  .dial__step h3 { font-family: var(--font-display); font-weight: 400; font-size: clamp(30px, 3.4vw, 52px); line-height: 1; color: var(--bone); font-stretch: normal; }
+  .dial__step p { max-width: 32ch; font-size: clamp(18px, 0.8vw + 14px, 22px); color: var(--bone); }
 
   .order__cta { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: end; }
 
@@ -87,7 +88,7 @@ const STEP_DEG = 38;
     /* on wide screens the wheel hangs off the left edge, like a dial you turn */
     .dial { --wheel: 520px; }
     .dial__wheel { grid-row: 1 / 3; justify-self: start; margin-left: calc(-1 * var(--wheel) / 2); }
-    .dial__steps, .dial__controls { grid-column: 2; }
+    .dial__steps { grid-column: 2; grid-row: 1 / 3; --steps-gap: var(--space-12); }
   }
 </style>
 
@@ -100,7 +101,6 @@ const STEP_DEG = 38;
     const dial = document.querySelector<HTMLElement>('[data-dial]');
     if (!dial) return;
     const steps = [...dial.querySelectorAll<HTMLElement>('[data-step]')];
-    const dots = [...dial.querySelectorAll<HTMLButtonElement>('[data-dial-go]')];
     let active = 0;
     let byHand = false;
     const go = (i: number) => {
@@ -108,16 +108,17 @@ const STEP_DEG = 38;
       dial.style.setProperty('--active', String(active));
       dial.dataset.active = String(active);
       steps.forEach((s, j) => s.toggleAttribute('data-on', j === active));
-      dots.forEach((d, j) => d.setAttribute('aria-pressed', String(j === active)));
     };
     go(0);
     const ctrl = new AbortController();
     const on = { signal: ctrl.signal };
     const hand = (i: number) => { byHand = true; go(i); };
-    dial.querySelector('[data-dial-prev]')?.addEventListener('click', () => hand(active - 1), on);
-    dial.querySelector('[data-dial-next]')?.addEventListener('click', () => hand(active + 1), on);
-    dots.forEach((d, i) => d.addEventListener('click', () => hand(i), on));
-    // scrolling through the section turns the dial, until someone turns it by hand
+    // pointing at or tapping a step lights it and turns the dial to it
+    steps.forEach((s, i) => {
+      s.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hand(i); }, on);
+      s.addEventListener('click', () => hand(i), on);
+    });
+    // scrolling through the section turns the dial, until someone points at a step
     const st = ScrollTrigger.create({
       trigger: dial, start: 'top 70%', end: 'bottom 40%',
       onUpdate: (self) => { if (!byHand) go(Math.min(steps.length - 1, Math.floor(self.progress * steps.length))); },

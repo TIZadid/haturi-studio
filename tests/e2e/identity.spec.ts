@@ -22,19 +22,30 @@ test.describe('home interactions', () => {
     expect(await page.locator('#top h1').evaluate((n) => getComputedStyle(n).color)).toBe('rgb(43, 29, 18)');
   });
 
-  test('the order dial turns with its arrows and numbers', async ({ page }) => {
+  test('all three order steps are on the page at once, and tapping one turns the dial', async ({ page }) => {
     await page.goto('/');
     const dial = page.locator('[data-dial]');
     await dial.scrollIntoViewIfNeeded();
-    await page.locator('[data-dial-go="0"]').click();
-    await expect(dial.locator('[data-step][data-on] h3')).toHaveText('Send a DM.');
-    await page.locator('[data-dial-next]').click();
-    await expect(dial.locator('[data-step][data-on] h3')).toHaveText('We confirm.');
-    await page.locator('[data-dial-go="2"]').click();
-    await expect(dial.locator('[data-step][data-on] h3')).toHaveText('It arrives.');
-    await expect(page.locator('[data-dial-go="2"]')).toHaveAttribute('aria-pressed', 'true');
-    await page.locator('[data-dial-next]').click();
-    await expect(dial.locator('[data-step][data-on] h3')).toHaveText('Send a DM.');
+    const steps = dial.locator('[data-step]');
+    await expect(steps).toHaveCount(3);
+    for (let i = 0; i < 3; i++) await expect(steps.nth(i).locator('h3')).toBeVisible();
+    // no pager controls that make it look like three pages
+    await expect(page.locator('[data-dial-next], [data-dial-prev], [data-dial-go]')).toHaveCount(0);
+    await steps.nth(2).click();
+    await expect(dial.locator('[data-step][data-on] h3')).toContainText('It arrives.');
+    await expect(dial).toHaveAttribute('data-active', '2');
+  });
+
+  test('the two DM buttons sit side by side on every screen', async ({ page }) => {
+    await page.goto('/');
+    for (const sel of ['#top', '#order']) {
+      const pair = page.locator(`${sel} .dm__pair`).first();
+      await pair.scrollIntoViewIfNeeded();
+      const a = (await pair.locator('.dm__btn').nth(0).boundingBox())!, b = (await pair.locator('.dm__btn').nth(1).boundingBox())!;
+      expect(Math.abs(a.y - b.y)).toBeLessThan(2);
+      expect(b.x).toBeGreaterThan(a.x + a.width - 1);
+      expect(b.x + b.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    }
   });
 
   test('hovering a piece in the list shows its photo in the preview', async ({ page, isMobile }) => {

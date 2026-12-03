@@ -18,9 +18,10 @@ const { label = 'DM to order' } = Astro.props;
 <style>
   .dm { display: inline-grid; gap: var(--space-2); }
   .dm__label { color: var(--color-ink-label); }
-  .dm__pair { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  /* the two channels always sit side by side, sharing the width on a phone */
+  .dm__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
   .dm__btn {
-    display: inline-flex; align-items: center; gap: var(--space-3);
+    display: inline-flex; align-items: center; justify-content: space-between; gap: var(--space-3); white-space: nowrap; min-width: 0;
     padding: var(--space-4) var(--space-6); font-size: var(--text-mono-lg);
     border-radius: var(--radius-button); border: 1px solid var(--color-ink-head); color: var(--color-ink-head);
     transition: background 0.25s var(--ease-out), color 0.25s var(--ease-out), gap 0.25s var(--ease-out), transform 0.25s var(--ease-out);
@@ -29,6 +30,10 @@ const { label = 'DM to order' } = Astro.props;
   .dm__btn--solid { background: var(--color-ink-head); color: var(--color-cream); }
   .dm__btn--solid:hover { color: var(--color-cream); background: var(--brick); border-color: var(--brick); }
   .dm__btn:not(.dm__btn--solid):hover { background: var(--color-ink-head); color: var(--color-cream); }
+  @media (max-width: 599px) {
+    .dm { display: grid; width: 100%; }
+    .dm__btn { padding: var(--space-4); gap: var(--space-2); font-size: var(--text-mono); }
+  }
   :global(:is([data-ground="dark"], [data-ground="brick"])) .dm__label { color: var(--color-on-dark-mono); }
   :global(:is([data-ground="dark"], [data-ground="brick"])) .dm__btn { border-color: var(--color-cream); color: var(--color-cream); }
   :global(:is([data-ground="dark"], [data-ground="brick"])) .dm__btn--solid { background: var(--color-cream); color: var(--color-dark); }
