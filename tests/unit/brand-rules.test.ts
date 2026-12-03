@@ -29,6 +29,12 @@ describe('brand rules', () => {
   it.each(copy.filter((f) => !f.includes('content/products/grid-shelf/')))('%s does not advertise custom orders', (f) => {
     expect(read(f)).not.toMatch(/made to order|custom|bespoke|any size|your size|what you will put on it|size, wood/i);
   });
+  // the studio makes wood and metal pieces, some by hand and some by machine or laser:
+  // studio-wide copy stays material- and process-neutral; "handmade" belongs on a product's own page
+  it.each(globSync(['src/components/**/*.astro', 'src/layouts/**/*.astro', 'src/pages/**/*.astro', 'src/config/**/*.ts']))(
+    '%s makes no studio-wide handmade or wood-only claims', (f) => {
+      expect(read(f)).not.toMatch(/handmade|(made|finished|cut|joined) by hand|one at a time|wooden|nothing comes off a production line/i);
+    });
   it.each(copy)('%s does not mention Shill Karai', (f) => {
     expect(read(f)).not.toMatch(/shill\s*karai/i);
   });

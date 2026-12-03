@@ -5,17 +5,17 @@ import plank from '../assets/craft/02-plank.jpg';
 import drawing from '../assets/craft/drawing.png';
 import piece from '../assets/craft/04-piece.jpg';
 const steps = [
-  { src: log, n: '01', title: 'Log.', body: 'It starts as a log.', alt: 'Timber logs in low tungsten light.' },
-  { src: plank, n: '02', title: 'Plank.', body: 'Cut into planks.', alt: 'Planks leaning against a brick wall in the workshop.' },
-  { src: drawing, n: '03', title: 'Drawing.', body: 'Drawn before anything is cut.', alt: 'Pencil line drawing of the Medal Hanger.', paper: true },
-  { src: piece, n: '04', title: 'Piece.', body: 'Joined and finished by hand.', alt: 'A finished Grid Shelf full of cups on a counter.' },
+  { src: drawing, n: '01', title: 'Drawing.', body: 'Every piece starts as a pencil drawing.', alt: 'Pencil line drawing of the Medal Hanger.', paper: true },
+  { src: log, n: '02', title: 'Material.', body: 'Wood or metal, whichever suits the piece.', alt: 'Timber logs in low tungsten light.' },
+  { src: plank, n: '03', title: 'Cut.', body: 'By hand, by machine or by laser.', alt: 'Planks leaning against a brick wall in the workshop.' },
+  { src: piece, n: '04', title: 'Piece.', body: 'Finished in Dhaka.', alt: 'A finished Grid Shelf full of cups on a counter.' },
 ];
 ---
 <section id="craft" class="section" data-ground="cream" data-craft>
   <div class="wrap craft fit">
     <div class="craft__head">
       <span class="tag" data-reveal>The craft / Notes from the workshop</span>
-      <h2 class="wordmark craft__title" data-reveal>Made by hand.</h2>
+      <h2 class="wordmark craft__title" data-reveal>Drawn, then made.</h2>
       <hr class="rule" data-reveal="rule" />
     </div>
     <ol class="craft__steps" role="list">
@@ -31,8 +31,8 @@ const steps = [
       ))}
     </ol>
     <div class="craft__foot">
-      <p class="mono label">One at a time / Dhaka</p>
-      <p class="lede">Every piece is cut, joined and finished by hand in Dhaka, one at a time. Nothing comes off a production line.</p>
+      <p class="mono label">Wood / Metal / Dhaka</p>
+      <p class="lede">The woodwork is done by hand. Metal is cut by machine and laser, where they do the job better. Every piece is drawn first and finished in Dhaka.</p>
     </div>
   </div>
 </section>

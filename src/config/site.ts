@@ -1,6 +1,6 @@
 export const site = {
   name: 'Haturi Studio',
-  line: 'Handmade in Dhaka',
+  line: 'Designed and made in Dhaka',
   city: 'Dhaka',
   instagram: 'haturistudio',
   messenger: 'haturistudio',

@@ -18,7 +18,7 @@ test.describe('home', () => {
 
   test('craft section has the title and the pencil drawing', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('#craft h2')).toHaveText('Made by hand.');
+    await expect(page.locator('#craft h2')).toHaveText('Drawn, then made.');
     await expect(page.locator('#craft img[alt*="drawing"]')).toHaveCount(1);
   });
 

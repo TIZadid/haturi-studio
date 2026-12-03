@@ -7,6 +7,7 @@ wordmark: Piece.
 order: 99
 # Optional: which family this piece belongs to (an id in src/config/families.ts). Defaults to the folder name.
 # family: medal-hanger
+# made: Handmade in Dhaka   # default "Made in Dhaka"; say handmade only when it is
 audience: For someone
 tagline: One calm line.
 hero: ./hero.jpg

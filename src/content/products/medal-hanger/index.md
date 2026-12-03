@@ -4,6 +4,7 @@ code: HTR—MH
 wordmark: Medal Hanger.
 order: 1
 family: medal-hanger
+made: Handmade in Dhaka
 audience: For runners
 tagline: Sixteen medals and more. One wall. Nothing left in a drawer.
 hero: ./hero.jpg

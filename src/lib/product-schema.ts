@@ -18,6 +18,8 @@ export function productSchema<I extends z.ZodTypeAny>(image: () => I) {
     family: z.string().optional(),
     // short line shown on the card and product page, e.g. that a piece can be customised
     note: z.string().optional(),
+    // how and where this piece is made, e.g. "Handmade in Dhaka"; only say handmade when it is
+    made: z.string().min(1).default('Made in Dhaka'),
     hero: image(),
     heroAlt: z.string().min(1),
     // optional high-resolution photo for the home hero panel; falls back to hero

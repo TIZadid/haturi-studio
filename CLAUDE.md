@@ -4,7 +4,7 @@ Read this before making changes. The **visual identity changed on 2026-11-30** (
 
 ## The business
 
-Haturi Studio is a small Dhaka-based maker of minimal pieces, made one at a time. It started with wood (teak) and will add other materials: metal mirrors, lamps and more. Keep studio-level copy material-neutral; material claims belong on each product page. "Haturi" means hammer, but the owner does not want that said on the site.
+Haturi Studio is a small Dhaka-based maker of minimal pieces, made one at a time. It started with wood (teak) and will add other materials: metal mirrors, lamps and more. Keep studio-level copy material-neutral; material claims belong on each product page. **How things are made:** every piece is drawn by hand first; woodwork is done by hand, and metal (stainless steel and other metals) is cut by machine and laser. So studio-wide copy never says "handmade", "made by hand" or "one at a time" (a brand-rules test enforces it); a product says how it is made through `made:` in its frontmatter (e.g. `Handmade in Dhaka`, default `Made in Dhaka`). The studio line is "Designed and made in Dhaka". "Haturi" means hammer, but the owner does not want that said on the site.
 
 Pieces can be grouped into **families** (`src/config/families.ts`, `family` in a product's frontmatter). The owner has more pieces in production, and the Medal Hanger will get variations, but **don't put unreleased products or variations on the site, and don't invent product names or copy**: wait until the owner gives them. Keep the home page about the studio as a whole, not one product.
 

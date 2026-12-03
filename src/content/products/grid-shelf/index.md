@@ -4,6 +4,7 @@ code: HTR—GS
 wordmark: Grid Shelf.
 order: 2
 family: grid-shelf
+made: Handmade in Dhaka
 audience: For collectors
 tagline: Sixteen cups. Each one with its own place.
 hero: ./hero.jpg

@@ -1,5 +1,5 @@
 ---
-// "On the bench": a knolling flat-lay. Workshop tools, drawn flat in the palette, laid square around
+// "On the bench": a knolling flat-lay. Hand tools for wood and a laser-cut steel plate for metal, drawn flat in the palette, laid square around
 // the studio mark on a red ground. They arrive scattered and straighten as the board scrolls in.
 import { Image } from 'astro:assets';
 import mark from '../assets/brand/mark-cream.png';
@@ -25,7 +25,7 @@ const tools: { id: string; name: string; d: Spot; m: Spot }[] = [
   { id: 'tape', name: 'Tape', d: [66, 5, 9, 0], m: [73, 1.7, 20, 0] },
   { id: 'hammer', name: 'Claw hammer', d: [79, 6, 7, 0], m: [8, 37, 8, 0] },
   { id: 'mallet', name: 'Mallet', d: [90, 30, 6, 0], m: [82, 37, 10, 0] },
-  { id: 'paper', name: 'Sandpaper', d: [80, 66, 10, 0], m: [5, 61, 15, 0] },
+  { id: 'plate', name: 'Laser-cut steel', d: [80, 66, 10, 0], m: [5, 61, 15, 0] },
 ];
 const spot = (k: 'd' | 'm', s: Spot) => `--${k}x:${s[0]}%;--${k}y:${s[1]}%;--${k}w:${s[2]}%;--${k}r:${s[3]}deg`;
 ---
@@ -37,10 +37,10 @@ const spot = (k: 'd' | 'm', s: Spot) => `--${k}x:${s[0]}%;--${k}y:${s[1]}%;--${k
         <Image src={mark} alt="" width={160} class="lockup__mark hammer" />
         <h2 id="bench-title" class="lockup__name">Haturi</h2>
         <span class="lockup__studio mono">Studio</span>
-        <span class="lockup__script script">made by hand</span>
+        <span class="lockup__script script">drawn by hand</span>
         <div class="lockup__badges" aria-hidden="true">
           <span class="badge badge--diamond"><span class="mono">HTR</span></span>
-          <span class="badge badge--oval mono">One at a time</span>
+          <span class="badge badge--oval mono">Wood &amp; metal</span>
           <span class="badge badge--diamond"><span class="mono">★</span></span>
         </div>
       </div>
@@ -77,8 +77,8 @@ const spot = (k: 'd' | 'm', s: Spot) => `--${k}x:${s[0]}%;--${k}y:${s[1]}%;--${k
           {t.id === 'mallet' && (
             <svg viewBox="0 0 70 200"><rect class="t2" x="29" y="50" width="12" height="150" rx="6" /><rect class="td" x="0" y="0" width="70" height="54" rx="8" /><path class="kline" d="M10 0 v54 M60 0 v54" style="opacity:.3" /></svg>
           )}
-          {t.id === 'paper' && (
-            <svg viewBox="0 0 120 150"><path class="sand" d="M0 0 H120 V138 L110 146 L98 139 L86 148 L72 140 L60 147 L46 139 L34 148 L22 140 L10 147 L0 140 Z" /></svg>
+          {t.id === 'plate' && (
+            <svg viewBox="0 0 120 150"><path class="s" fill-rule="evenodd" d={`M6 0 H114 a6 6 0 0 1 6 6 V144 a6 6 0 0 1 -6 6 H6 a6 6 0 0 1 -6 -6 V6 a6 6 0 0 1 6 -6 Z ${[0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => `M${30 + c * 30} ${28 + r * 30} m-9 0 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 Z`)).join(' ')} M24 112 H96 a7 7 0 0 1 0 14 H24 a7 7 0 0 1 0 -14 Z`} /></svg>
           )}
           <figcaption class="tool__name mono">{t.name}</figcaption>
         </figure>
@@ -126,7 +126,6 @@ const spot = (k: 'd' | 'm', s: Spot) => `--${k}x:${s[0]}%;--${k}y:${s[1]}%;--${k
   .k { fill: var(--soot); }
   .c { fill: var(--butter); }
   .p { fill: var(--butter-deep); }
-  .sand { fill: var(--sand); }
   .hook { fill: none; stroke: var(--brass-bright); stroke-width: 6; stroke-linecap: round; }
 
   @media (min-width: 900px) {

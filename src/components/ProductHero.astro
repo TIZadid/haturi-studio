@@ -8,7 +8,7 @@ const { data, id } = Astro.props.product;
 ---
 <section class="phero" data-ground="cream">
   <div class="wrap phero__grid">
-    <div class="phero__rail"><span class="tag tag--solid">{data.code}</span><span class="tag">{data.audience}</span><span class="tag">Handmade in Dhaka</span></div>
+    <div class="phero__rail"><span class="tag tag--solid">{data.code}</span><span class="tag">{data.audience}</span><span class="tag">{data.made}</span></div>
     <div class="phero__copy fit">
       <h1 class="wordmark">{data.wordmark}</h1>
       <p class="lede">{data.tagline}</p>
