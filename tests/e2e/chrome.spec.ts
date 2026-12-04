@@ -39,3 +39,26 @@ test.describe('site chrome', () => {
     }
   });
 });
+
+test.describe('phone pages', () => {
+  for (const path of ['/', '/products/medal-hanger', '/finisher']) {
+    test(`${path} cannot be dragged sideways`, async ({ page, isMobile }) => {
+      test.skip(!isMobile, 'touch only');
+      await page.goto(path);
+      await page.evaluate(() => scrollTo(0, 600));
+      const cdp = await page.context().newCDPSession(page);
+      const y = 400;
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 300, y }] });
+      for (let i = 1; i <= 10; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 300 - i * 25, y }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(300);
+      expect(await page.evaluate(() => [scrollX, visualViewport!.offsetLeft, visualViewport!.pageLeft])).toEqual([0, 0, 0]);
+      // nothing outside a clipping box reaches past the right edge (the closed menu used to)
+      const wide = await page.evaluate(() => {
+        const W = document.documentElement.clientWidth;
+        return [...document.querySelectorAll('header *')].filter((el) => { const b = el.getBoundingClientRect(); return b.width > 0 && b.right > W + 1; }).length;
+      });
+      expect(wide).toBe(0);
+    });
+  }
+});

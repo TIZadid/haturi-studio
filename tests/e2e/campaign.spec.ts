@@ -111,3 +111,14 @@ test('/finisher: phone layout has no sideways scroll', async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('/finisher: the chosen delivery area reads as selected, and the whole coupon code shows', async ({ page }) => {
+  await page.goto('/finisher');
+  const inside = page.locator('.area').first();
+  await inside.click();
+  const soot = await page.evaluate(() => { const d = document.createElement('div'); d.style.color = 'var(--soot)'; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; });
+  // the card fades to its selected colour
+  await expect.poll(() => inside.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(soot);
+  const coupon = page.locator('#f-coupon');
+  expect(await coupon.evaluate((e: HTMLInputElement) => e.scrollWidth <= e.clientWidth)).toBe(true);
+});

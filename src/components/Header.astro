@@ -97,6 +97,8 @@ const products = await getProducts();
   .burger i:first-child { top: 0; } .burger i:last-child { top: 8.5px; }
   .sheet[open] .burger i:first-child { top: 4.25px; transform: rotate(45deg); }
   .sheet[open] .burger i:last-child { top: 4.25px; transform: rotate(-45deg); }
+  /* a closed menu has no box at all, so it can't stretch the page sideways on phones */
+  .sheet:not([open]) .sheet__panel { display: none; }
   .sheet__panel {
     position: fixed; inset: var(--header-h) 0 0 0; overflow-y: auto; animation: sheet-in 0.35s var(--ease-out);
     display: grid; align-content: start; gap: var(--space-3); padding: var(--space-6) var(--gutter) var(--space-12);
