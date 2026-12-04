@@ -7,7 +7,7 @@ import { normalizePhone as sitePhone } from '../../src/lib/order';
 const source = readFileSync('orders/apps-script.gs', 'utf8');
 const campaigns = {
   finisher: {
-    slug: 'finisher', product: 'medal-hanger', orderPrefix: 'HS-FIN', code: 'FINISHER150', regularPrice: 1650,
+    slug: 'finisher', product: 'medal-hanger', orderPrefix: 'HS-FIN', code: 'ASHTOBORNO2026', regularPrice: 1650,
     offerPrice: 1500, delivery: { inside: 100, outside: 150 }, maxQty: 5, endsAt: '2099-01-15T18:00:00.000Z',
   },
 };
@@ -58,7 +58,7 @@ function load(opts: { campaigns?: object; mailThrows?: boolean; fetchFails?: boo
 
 const order = (extra: object = {}) => ({
   campaign: 'finisher', requestId: crypto.randomUUID(), name: 'Rafi Ahmed', phone: '+880 1712-345678', area: 'outside',
-  district: 'Sylhet', address: 'House 4, Road 2, Zindabazar', quantity: 2, coupon: 'FINISHER150', note: '', website: '', ...extra,
+  district: 'Sylhet', address: 'House 4, Road 2, Zindabazar', quantity: 2, coupon: 'ASHTOBORNO2026', note: '', website: '', ...extra,
 });
 
 describe('apps script', () => {
@@ -71,7 +71,7 @@ describe('apps script', () => {
     const rows = s.sheets.finisher;
     expect(rows).toHaveLength(1);
     expect(rows[0]).toEqual(['2026-12-20 10:30:00', 'HS-FIN-0001', "'Rafi Ahmed", "'01712345678", 'Outside Dhaka', "'Sylhet",
-      "'House 4, Road 2, Zindabazar", 2, 150, 3150, 'FINISHER150', '', 'Pending call']);
+      "'House 4, Road 2, Zindabazar", 2, 150, 3150, 'ASHTOBORNO2026', '', 'Pending call']);
   });
 
   it('counts order IDs up per campaign', () => {

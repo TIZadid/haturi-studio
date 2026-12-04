@@ -5,3 +5,6 @@ dist/
 test-results/
 playwright-report/
 .wrangler/
+
+# clasp link to the owner's Apps Script project (created on their machine)
+orders/.clasp.json

@@ -31,7 +31,7 @@ test('/finisher: a full order reaches the sheet endpoint and shows the order ID'
   await page.goto('/finisher');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your medal needs a home.');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
-  await expect(page.getByText('Code FINISHER150 applied')).toBeVisible();
+  await expect(page.getByText('Code ASHTOBORNO2026 applied')).toBeVisible();
   await expect(page.getByText('Valid till 15 January 2027')).toBeVisible();
   await useEndpoint(page);
   await fill(page);
@@ -45,7 +45,7 @@ test('/finisher: a full order reaches the sheet endpoint and shows the order ID'
   await expect(page.locator('[data-order-form]')).toBeHidden();
   await expect(page.getByText("We'll call you within 24 hours")).toBeVisible();
   expect(calls).toBe(1);
-  expect(body).toMatchObject({ campaign: 'finisher', phone: '01712345678', area: 'outside', district: 'Sylhet', quantity: 2, coupon: 'FINISHER150', website: '' });
+  expect(body).toMatchObject({ campaign: 'finisher', phone: '01712345678', area: 'outside', district: 'Sylhet', quantity: 2, coupon: 'ASHTOBORNO2026', website: '' });
   expect(errors).toEqual([]);
 });
 

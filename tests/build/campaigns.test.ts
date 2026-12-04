@@ -31,7 +31,7 @@ it('campaigns.json carries server-side prices for every printed page', () => {
     expect(json[slug]).toMatchObject({ slug, orderPrefix: expect.stringMatching(/^HS-/), code: expect.any(String) });
     expect(Date.parse(json[slug].endsAt)).not.toBeNaN();
   }
-  expect(json.finisher).toMatchObject({ code: 'FINISHER150', offerPrice: 1500, regularPrice: 1650, delivery: { inside: 100, outside: 150 }, endsAt: '2027-01-15T18:00:00.000Z' });
+  expect(json.finisher).toMatchObject({ code: 'ASHTOBORNO2026', offerPrice: 1500, regularPrice: 1650, delivery: { inside: 100, outside: 150 }, endsAt: '2027-01-15T18:00:00.000Z' });
 });
 
 it('the campaign page ships no motion libraries', () => {
