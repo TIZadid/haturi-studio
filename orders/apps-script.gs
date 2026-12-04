@@ -5,8 +5,8 @@
  * (Extensions → Apps Script), then deploy it as a web app. Step by step: orders/SETUP.md.
  *
  * One script serves every campaign. Prices, coupon codes and end dates are read from the
- * website (/campaigns.json), so a new campaign needs no change here: each one gets its own
- * tab in the sheet, created on its first order.
+ * website (/campaigns.json), so a new campaign needs no change here. Each coupon code gets its own
+ * tab in the sheet (e.g. ASHTOBORNO2026), created on its first order, so every event's orders stay apart.
  */
 
 // ---- the only two settings ---------------------------------------------------------------
@@ -78,7 +78,7 @@ function placeOrder(d) {
     var n = Number(props.getProperty('count:' + c.slug) || 0) + 1;
     orderId = c.orderPrefix + '-' + ('000' + n).slice(-Math.max(4, String(n).length));
 
-    sheetFor(c.slug).appendRow([
+    sheetFor(c.code).appendRow([
       Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss'),
       orderId, text(name), text(phone), area === 'inside' ? 'Inside Dhaka' : 'Outside Dhaka', text(district), text(address),
       qty, delivery, total, c.code, text(note), STATUSES[0],
@@ -144,12 +144,12 @@ function getCampaigns() {
   }
 }
 
-/** The tab for a campaign, created with headers, frozen first row and a Status dropdown on first use. */
-function sheetFor(slug) {
+/** The tab for a coupon code, created with headers, frozen first row and a Status dropdown on first use. */
+function sheetFor(code) {
   var book = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = book.getSheetByName(slug);
+  var sheet = book.getSheetByName(code);
   if (sheet) return sheet;
-  sheet = book.insertSheet(slug);
+  sheet = book.insertSheet(code);
   sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#e3d8bf');
   sheet.setFrozenRows(1);
   var status = HEADERS.indexOf('Status') + 1;
@@ -186,10 +186,11 @@ function notify(orderId, c, o) {
 /** Run once after pasting: asks for permissions, checks the website, and sends you a test email. */
 function setup() {
   var campaigns = getCampaigns();
-  Object.keys(campaigns).forEach(sheetFor);
+  var codes = Object.keys(campaigns).map(function (k) { return campaigns[k].code; });
+  codes.forEach(sheetFor);
   var to = OWNER_EMAIL || Session.getEffectiveUser().getEmail();
-  MailApp.sendEmail(to, 'Haturi orders: setup worked', 'Orders for ' + Object.keys(campaigns).join(', ') + ' will arrive in:\n' + SpreadsheetApp.getActiveSpreadsheet().getUrl());
-  console.log('Ready. Campaigns: ' + Object.keys(campaigns).join(', ') + '. Test email sent to ' + to);
+  MailApp.sendEmail(to, 'Haturi orders: setup worked', 'Orders for ' + codes.join(', ') + ' will arrive in:\n' + SpreadsheetApp.getActiveSpreadsheet().getUrl());
+  console.log('Ready. Coupon tabs: ' + codes.join(', ') + '. Test email sent to ' + to);
 }
 
 /** Forget the cached campaign prices, e.g. right after you change a price on the website. */

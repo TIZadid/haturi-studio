@@ -68,7 +68,7 @@ describe('apps script', () => {
   it('writes an order row in the spec column order, priced by the server', () => {
     const out = s.post(order({ quantity: 2, offerPrice: 1 }));
     expect(out).toEqual({ ok: true, orderId: 'HS-FIN-0001', total: 3150 });
-    const rows = s.sheets.finisher;
+    const rows = s.sheets.ASHTOBORNO2026;
     expect(rows).toHaveLength(1);
     expect(rows[0]).toEqual(['2026-12-20 10:30:00', 'HS-FIN-0001', "'Rafi Ahmed", "'01712345678", 'Outside Dhaka', "'Sylhet",
       "'House 4, Road 2, Zindabazar", 2, 150, 3150, 'ASHTOBORNO2026', '', 'Pending call']);
@@ -79,8 +79,8 @@ describe('apps script', () => {
     s.post(order({ area: 'inside', district: 'ignored', quantity: 1 }));
     const third = s.post(order());
     expect(third.orderId).toBe('HS-FIN-0003');
-    expect(s.sheets.finisher[1][5]).toBe('');
-    expect(s.sheets.finisher[1][9]).toBe(1600);
+    expect(s.sheets.ASHTOBORNO2026[1][5]).toBe('');
+    expect(s.sheets.ASHTOBORNO2026[1][9]).toBe(1600);
   });
 
   it('a retried request gets the same order back and writes nothing new', () => {
@@ -88,7 +88,7 @@ describe('apps script', () => {
     const a = s.post(o);
     const b = s.post(o);
     expect(b.orderId).toBe(a.orderId);
-    expect(s.sheets.finisher).toHaveLength(1);
+    expect(s.sheets.ASHTOBORNO2026).toHaveLength(1);
   });
 
   it('emails the owner each order', () => {
@@ -103,12 +103,12 @@ describe('apps script', () => {
   it('keeps the order when the email fails', () => {
     const t = load({ mailThrows: true });
     expect(t.post(order()).ok).toBe(true);
-    expect(t.sheets.finisher).toHaveLength(1);
+    expect(t.sheets.ASHTOBORNO2026).toHaveLength(1);
   });
 
   it('drops honeypot orders silently', () => {
     expect(s.post(order({ website: 'http://spam' })).ok).toBe(true);
-    expect(s.sheets.finisher).toBeUndefined();
+    expect(s.sheets.ASHTOBORNO2026).toBeUndefined();
   });
 
   it.each([
@@ -123,7 +123,7 @@ describe('apps script', () => {
     [{ campaign: 'nope' }, 'campaign'],
   ])('rejects %o', (bad, error) => {
     expect(s.post(order(bad))).toMatchObject({ ok: false, error });
-    expect(s.sheets.finisher).toBeUndefined();
+    expect(s.sheets.ASHTOBORNO2026).toBeUndefined();
   });
 
   it('refuses orders after the offer ends', () => {
@@ -133,8 +133,8 @@ describe('apps script', () => {
 
   it('cannot be tricked into writing a formula', () => {
     s.post(order({ name: '=HYPERLINK("x")', note: '+1' }));
-    expect(s.sheets.finisher[0][2]).toBe(`'=HYPERLINK("x")`);
-    expect(s.sheets.finisher[0][11]).toBe("'+1");
+    expect(s.sheets.ASHTOBORNO2026[0][2]).toBe(`'=HYPERLINK("x")`);
+    expect(s.sheets.ASHTOBORNO2026[0][11]).toBe("'+1");
   });
 
   it('falls back to the last good prices when the site is unreachable', () => {

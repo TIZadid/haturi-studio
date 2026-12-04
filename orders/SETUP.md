@@ -7,7 +7,7 @@ your sheet as a new row, and you get an email for each one.
 
 1. Go to **sheets.google.com** (signed in to the Google account that should own the orders).
 2. Click **Blank spreadsheet**. Name it **Haturi orders** (top left).
-3. You don't need to add any columns. The script creates a tab per campaign (e.g. `finisher`) with all the headers.
+3. You don't need to add any columns. The script creates a tab per coupon code (e.g. `ASHTOBORNO2026`) with all the headers.
 
 ## 2. Add the script
 
@@ -24,8 +24,8 @@ your sheet as a new row, and you get an email for each one.
 2. Google asks for permission. Click **Review permissions**, then pick your account.
 3. You will see "Google hasn't verified this app". That's normal for your own script:
    click **Advanced → Go to (unsafe)**, then **Allow**.
-4. The log at the bottom should say `Ready. Campaigns: finisher`. Check your inbox for the
-   "setup worked" email. The sheet now has a `finisher` tab.
+4. The log at the bottom should say `Ready. Coupon tabs: ASHTOBORNO2026`. Check your inbox for the
+   "setup worked" email. The sheet now has an `ASHTOBORNO2026` tab.
 
 ## 4. Publish it as a web app
 
@@ -59,5 +59,5 @@ That keeps the same URL. Making a *new* deployment instead gives a new URL, whic
 ## A new campaign
 
 Nothing to do here. Once the new campaign page is live on the site, the script picks up its prices
-within 10 minutes and its tab appears with the first order. To make it pick them up at once, run
+within 10 minutes and its coupon's tab appears with the first order. To make it pick them up at once, run
 **refreshCampaigns** from the function menu.
