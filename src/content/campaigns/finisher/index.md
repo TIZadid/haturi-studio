@@ -5,7 +5,6 @@ orderPrefix: HS-FIN
 tag: For Ashtoparnor finishers
 headline: Your medal needs a home.
 subline: Handmade in Dhaka, made to show off what you ran for.
-# PLACEHOLDER: edit the Bangla line freely
 bangla: দৌড় শেষ, এবার পদকটা দেয়ালে।
 regularPrice: 1650
 offerPrice: 1500
@@ -23,7 +22,6 @@ maxQty: 5
 # photos:
 #   - { src: ./finisher-1.jpg, alt: "A hanger full of Ashtoparnor medals." }
 reassure: No payment now. We'll call you to confirm before we make your order.
-# PLACEHOLDER: "7–10 days"
-thanks: Thank you! We'll call you within 24 hours to confirm. Delivery in 7–10 days after confirmation.
+thanks: Thank you. We'll call you within 24 hours to confirm. Delivery in 7–10 days after confirmation.
 ended: This finisher offer has ended — message us for current prices.
 ---
