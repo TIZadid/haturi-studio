@@ -1,5 +1,8 @@
 ---
 # Printed on 1,800 Ashtoborno Marathon 2026 coupon cards as a QR code: this folder's name (/finisher) must never change.
+# /finisher is reused for later finisher offers: for each new event, edit tag, code, prices and validUntil here
+# (old cards then lead to the current offer). Two events can't run on it at the same time; give an overlapping
+# event its own folder instead.
 product: medal-hanger
 orderPrefix: HS-FIN
 tag: Ashtoborno 2026 finishers
