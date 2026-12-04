@@ -33,6 +33,12 @@ test('/finisher: a full order reaches the sheet endpoint and shows the order ID'
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
   await expect(page.getByText('Code ASHTOBORNO2026 applied')).toBeVisible();
   await expect(page.getByText('Valid till 15 January 2027')).toBeVisible();
+  // while ordering: a quiet follow line under the form, opening in a new tab so the form is kept
+  const line = page.locator('[data-follow="line"]');
+  await expect(line).toBeVisible();
+  await expect(line.locator('[data-follow-link="instagram"]')).toHaveAttribute('href', 'https://www.instagram.com/haturistudio/');
+  await expect(line.locator('[data-follow-link="facebook"]')).toHaveAttribute('href', 'https://www.facebook.com/haturistudio');
+  for (const a of await line.locator('a').all()) await expect(a).toHaveAttribute('target', '_blank');
   await useEndpoint(page);
   await fill(page);
   await expect(page.locator('[data-sum-total]')).toHaveText('৳3,150');
@@ -44,6 +50,11 @@ test('/finisher: a full order reaches the sheet endpoint and shows the order ID'
   await expect(page.locator('[data-order-id]')).toHaveText('HS-FIN-0001');
   await expect(page.locator('[data-order-form]')).toBeHidden();
   await expect(page.getByText("We'll call you within 24 hours")).toBeVisible();
+  // after the order: following the pages is the main next step
+  const card = page.locator('[data-thanks] [data-follow="card"]');
+  await expect(card).toBeVisible();
+  await expect(card.locator('[data-follow-link="instagram"]')).toBeVisible();
+  await expect(card.locator('[data-follow-link="facebook"]')).toBeVisible();
   expect(calls).toBe(1);
   expect(body).toMatchObject({ campaign: 'finisher', phone: '01712345678', area: 'outside', district: 'Sylhet', quantity: 2, coupon: 'ASHTOBORNO2026', website: '' });
   expect(errors).toEqual([]);

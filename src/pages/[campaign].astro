@@ -4,6 +4,7 @@
 import { getCollection, getEntry } from 'astro:content';
 import { Image, Picture } from 'astro:assets';
 import Campaign from '../layouts/Campaign.astro';
+import FollowUs from '../components/FollowUs.astro';
 import DmButton from '../components/DmButton.astro';
 import Cutout from '../components/paper/Cutout.astro';
 import markDark from '../assets/brand/mark-dark.png';
@@ -167,6 +168,8 @@ const pricing = { campaign: campaign.id, offerPrice: c.offerPrice, delivery: c.d
             </div>
             <DmButton label="Message us your order" />
           </div>
+
+          <FollowUs variant="line" />
         </form>
 
         <div class="thanks" data-thanks hidden tabindex="-1">
@@ -174,6 +177,7 @@ const pricing = { campaign: campaign.id, offerPrice: c.offerPrice, delivery: c.d
           <p class="mono label">Order ID</p>
           <p class="thanks__id" data-order-id></p>
           <p class="thanks__line">{c.thanks}</p>
+          <FollowUs variant="card" title="While you wait, follow us" text="New pieces and future offers go up there first." />
           <DmButton label="Questions? Message us" />
         </div>
       </section>
