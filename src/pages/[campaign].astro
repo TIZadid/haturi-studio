@@ -1,0 +1,344 @@
+---
+// Campaign offer pages: /<folder name in src/content/campaigns>. Each is printed on QR codes,
+// so a page stays at its URL for good; once its offer ends it shows the `ended` line by itself.
+import { getCollection, getEntry } from 'astro:content';
+import { Image, Picture } from 'astro:assets';
+import Campaign from '../layouts/Campaign.astro';
+import DmButton from '../components/DmButton.astro';
+import Cutout from '../components/paper/Cutout.astro';
+import markDark from '../assets/brand/mark-dark.png';
+import { site } from '../config/site';
+import { DISTRICTS } from '../lib/districts';
+import { longDate, offerEndsAt, taka } from '../lib/order';
+
+export async function getStaticPaths() {
+  const campaigns = await getCollection('campaigns');
+  return campaigns.map((campaign) => ({ params: { campaign: campaign.id }, props: { campaign } }));
+}
+const { campaign } = Astro.props;
+const c = campaign.data;
+const product = await getEntry(c.product);
+if (!product) throw new Error(`Campaign ${campaign.id}: no product ${c.product.id}`);
+const p = product.data;
+const photos = c.photos ?? [{ src: p.hero, alt: p.heroAlt }, ...p.owners, ...p.gallery];
+const endsAt = offerEndsAt(c.validUntil);
+const until = longDate(c.validUntil);
+const pricing = { campaign: campaign.id, offerPrice: c.offerPrice, delivery: c.delivery, maxQty: c.maxQty, code: c.code, endsAt: endsAt.getTime(), endpoint: site.orderEndpoint, product: p.name };
+---
+<Campaign title={`${c.headline} — ${site.name}`} description={c.subline} image={p.hero} endsAt={endsAt}>
+  <header class="top wrap">
+    <a href="/" class="brand hammer-host" aria-label={`${site.name}, home`}>
+      <Image src={markDark} alt="" width={28} class="mark hammer" />
+      <span class="mono">{site.name}</span>
+    </a>
+    <span class="tag tag--solid">{c.tag}</span>
+  </header>
+
+  <main class="page wrap">
+    <section class="intro" data-ground="cream">
+      <Cutout name="sun" color="--brick" class="intro__sun" />
+      <p class="mono label">{p.name} <span aria-hidden="true">·</span> {p.code}</p>
+      <h1 class="h-hero headline">{c.headline}</h1>
+      <p class="lede">{c.subline}</p>
+      {c.bangla && <p class="bangla" lang="bn">{c.bangla}</p>}
+    </section>
+
+    <section class="gallery" aria-label={`Photos of the ${p.name}`}>
+      <div class="track" data-track tabindex="0">
+        {photos.map((ph, i) => (
+          <figure class="slide">
+            <Picture src={ph.src} alt={ph.alt} widths={[420, 720, 1080]} sizes="(min-width: 960px) 46vw, 92vw" formats={['avif', 'webp']}
+              loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} decoding="async" />
+          </figure>
+        ))}
+      </div>
+      <div class="dots" aria-hidden="true">
+        {photos.map((_, i) => <button type="button" tabindex="-1" class:list={['dot', i === 0 && 'is-on']} data-dot={i}></button>)}
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="price offer-only" aria-label="Price">
+        <p class="price__row">
+          <s class="price__was"><span class="sr-only">Regular price </span>{taka(c.regularPrice)}</s>
+          <span class="price__now"><span class="sr-only">{c.priceLabel} </span>{taka(c.offerPrice)}</span>
+        </p>
+        <p class="script price__label">{c.priceLabel}</p>
+        <p class="applied mono">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          Code {c.code} applied
+        </p>
+        <p class="valid mono label">Valid till {until}</p>
+      </section>
+
+      <ul class="points" role="list">
+        {c.points.map((pt) => <li><span class="points__dot" aria-hidden="true"></span>{pt}</li>)}
+      </ul>
+
+      <section class="ended ended-only" data-ground="dark">
+        <p class="ended__line">{c.ended}</p>
+        <DmButton label="Message us" />
+      </section>
+
+      <section id="order" class="order offer-only" data-ground="butter" aria-labelledby="order-title">
+        <h2 id="order-title" class="order__title">Order yours</h2>
+
+        <noscript><p class="order__nojs">This form needs JavaScript. Message us instead, below, and we'll take your order there.</p></noscript>
+
+        <form class="form" data-order-form data-pricing={JSON.stringify(pricing)} novalidate>
+          <div class="field">
+            <label for="f-name">Full name</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" maxlength="80" required />
+            <p class="err" data-err-for="name">Please write your name.</p>
+          </div>
+
+          <div class="field">
+            <label for="f-phone">Phone number</label>
+            <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" maxlength="20" required aria-describedby="f-phone-hint" />
+            <p class="hint" id="f-phone-hint">Bangladeshi mobile, 11 digits. +880 works too.</p>
+            <p class="err" data-err-for="phone">That doesn't look like a Bangladeshi mobile number (01XXXXXXXXX).</p>
+          </div>
+
+          <fieldset class="field">
+            <legend>Delivery area</legend>
+            <div class="areas">
+              <label class="area"><input type="radio" name="area" value="inside" required /><span>Inside Dhaka</span><span class="mono">+{taka(c.delivery.inside)}</span></label>
+              <label class="area"><input type="radio" name="area" value="outside" /><span>Outside Dhaka</span><span class="mono">+{taka(c.delivery.outside)}</span></label>
+            </div>
+            <p class="err" data-err-for="area">Choose where we deliver.</p>
+          </fieldset>
+
+          <div class="field" data-district hidden>
+            <label for="f-district">District</label>
+            <input id="f-district" name="district" type="text" list="districts" autocomplete="address-level2" maxlength="40" />
+            <datalist id="districts">{DISTRICTS.filter((d) => d !== 'Dhaka').map((d) => <option value={d} />)}</datalist>
+            <p class="err" data-err-for="district">Which district?</p>
+          </div>
+
+          <div class="field">
+            <label for="f-address">Full address</label>
+            <textarea id="f-address" name="address" rows="3" autocomplete="street-address" maxlength="300" required placeholder="House, road, area"></textarea>
+            <p class="err" data-err-for="address">Please write the full address.</p>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="f-qty">Quantity</label>
+              <div class="stepper">
+                <button type="button" data-step="-1" aria-label="One fewer">−</button>
+                <input id="f-qty" name="quantity" type="number" inputmode="numeric" min="1" max={c.maxQty} value="1" />
+                <button type="button" data-step="1" aria-label="One more">+</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="f-coupon">Coupon code</label>
+              <input id="f-coupon" class="coupon" name="coupon" type="text" value={c.code} readonly />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-note">Note <span class="opt">(optional)</span></label>
+            <textarea id="f-note" name="note" rows="2" maxlength="300"></textarea>
+          </div>
+
+          <div class="trap" aria-hidden="true">
+            <label for="f-website">Website</label>
+            <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <dl class="summary" aria-live="polite">
+            <div><dt>Hanger {taka(c.offerPrice)} × <span data-sum-qty>1</span></dt><dd data-sum-items>{taka(c.offerPrice)}</dd></div>
+            <div><dt>Delivery</dt><dd data-sum-delivery>Choose an area</dd></div>
+            <div class="summary__total"><dt>Total</dt><dd data-sum-total>{taka(c.offerPrice)}</dd></div>
+          </dl>
+
+          <p class="reassure">{c.reassure}</p>
+          <button class="submit" type="submit" data-submit>
+            <span class="submit__idle">Place order (Cash on delivery)</span>
+            <span class="submit__busy"><span class="spinner" aria-hidden="true"></span>Placing your order…</span>
+          </button>
+
+          <div class="failed" data-failed hidden role="alert">
+            <p class="failed__title">We couldn't place your order.</p>
+            <p data-failed-msg>Your connection may have dropped. Try again, or message us your details so the order isn't lost.</p>
+            <div class="failed__actions">
+              <button type="button" class="ghost" data-retry>Try again</button>
+              <button type="button" class="ghost" data-copy>Copy order details</button>
+            </div>
+            <DmButton label="Message us your order" />
+          </div>
+        </form>
+
+        <div class="thanks" data-thanks hidden tabindex="-1">
+          <Cutout name="blossom" color="--peach" class="thanks__flower" />
+          <p class="mono label">Order ID</p>
+          <p class="thanks__id" data-order-id></p>
+          <p class="thanks__line">{c.thanks}</p>
+          <DmButton label="Questions? Message us" />
+        </div>
+      </section>
+
+      <section class="dms offer-only" aria-labelledby="dm-title">
+        <h2 id="dm-title" class="dms__title">Prefer to message us?</h2>
+        <DmButton label="Instagram or Messenger" />
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot wrap mono label">
+    <span>{site.name}</span><span>{site.line}</span>
+  </footer>
+
+  <a href="#order" class="sticky offer-only" data-sticky>
+    <span><s>{taka(c.regularPrice)}</s> {taka(c.offerPrice)}</span><span>Order now ↓</span>
+  </a>
+</Campaign>
+
+<script>
+  import { startOrderForm, startGallery, startSticky } from '../scripts/campaign';
+  startGallery();
+  startOrderForm();
+  startSticky();
+</script>
+
+<style>
+  :global(html[data-offer='ended']) .offer-only, :global(html[data-offer='live']) .ended-only { display: none !important; }
+  :global(html:not(.js)) .form { display: none; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-4); }
+  .brand { display: flex; align-items: center; gap: var(--space-2); color: var(--color-ink-head); }
+  .brand :global(.mark) { height: 28px; width: auto; }
+  .top .tag { font-size: 11px; padding: 6px 10px; text-align: center; line-height: 1.2; }
+
+  .page { display: grid; gap: var(--space-6); padding-bottom: var(--space-16); }
+  .intro { border-radius: var(--radius-card); padding: var(--space-8) var(--space-6); overflow: clip; display: grid; gap: var(--space-3); box-shadow: var(--paper-shadow); }
+  .intro :global(.intro__sun) { position: absolute; right: -28px; top: -28px; width: 120px; z-index: -1; opacity: 0.9; animation: spin 40s linear infinite; }
+  .headline { font-size: clamp(46px, 13vw, 96px); color: var(--mark-ink); line-height: 0.92; max-width: 11ch; }
+  .lede { font-size: clamp(18px, 4.4vw, 22px); }
+  .bangla { font-size: 18px; color: var(--brass-deep); font-weight: 600; }
+
+  .gallery { display: grid; gap: var(--space-3); min-width: 0; }
+  .track { display: grid; grid-auto-flow: column; grid-auto-columns: 86%; gap: var(--space-3); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; border-radius: var(--radius-photo); }
+  .track::-webkit-scrollbar { display: none; }
+  .slide { scroll-snap-align: center; aspect-ratio: 4 / 5; border-radius: var(--radius-photo); overflow: hidden; background: var(--butter); }
+  .slide :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .dots { display: flex; justify-content: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 99px; border: 0; padding: 0; background: var(--hairline); transition: width 0.3s var(--ease-out), background 0.3s; cursor: pointer; }
+  .dot.is-on { width: 22px; background: var(--soot); }
+
+  .side { display: grid; gap: var(--space-6); align-content: start; min-width: 0; }
+
+  .price { background: var(--label-paper); border-radius: var(--radius-card); padding: var(--space-6); box-shadow: var(--paper-shadow); display: grid; gap: var(--space-2); justify-items: start; }
+  .price__row { display: flex; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; }
+  .price__was { font-size: 22px; color: var(--color-neutral-600); text-decoration-thickness: 2px; }
+  .price__now { font-family: var(--font-display); font-size: clamp(56px, 16vw, 84px); line-height: 0.9; color: var(--brick); }
+  .price__label { font-size: 24px; color: var(--mark-ink); rotate: -3deg; margin-top: -4px; }
+  .applied { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--radius-pill); background: var(--moss); color: var(--bone); }
+  .valid { margin-top: 2px; }
+
+  .points { list-style: none; display: grid; border-top: 1px solid var(--hairline); }
+  .points li { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-3); border-bottom: 1px solid var(--hairline); font-weight: 650; font-size: 18px; }
+  .points__dot { width: 12px; height: 12px; border-radius: 50%; background: var(--brick); flex: none; }
+  .points li:nth-child(2) .points__dot { background: var(--moss); border-radius: 3px; rotate: 45deg; }
+  .points li:nth-child(3) .points__dot { background: var(--ink-blue); }
+
+  .ended { border-radius: var(--radius-card); padding: var(--space-8) var(--space-6); display: grid; gap: var(--space-6); }
+  .ended__line { font-size: clamp(22px, 5.6vw, 30px); font-weight: 700; line-height: 1.2; color: var(--color-on-dark); }
+
+  .order { border-radius: var(--radius-card); padding: var(--space-6) var(--space-4); display: grid; gap: var(--space-4); box-shadow: var(--paper-shadow); scroll-margin-top: var(--space-4); }
+  .order__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(36px, 10vw, 52px); font-stretch: normal; color: var(--mark-ink); }
+  .order__nojs { font-weight: 600; }
+  .form { display: grid; gap: var(--space-4); }
+  .field { display: grid; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
+  .field label, .field legend { font-weight: 700; font-size: 16px; color: var(--color-ink-head); padding: 0; }
+  .opt { font-weight: 500; color: var(--color-neutral-700); }
+  input, textarea {
+    font: inherit; font-size: 17px; color: var(--color-ink-head); width: 100%;
+    padding: 13px 14px; border-radius: var(--radius-lg); border: 1.5px solid var(--card-border);
+    background: var(--label-paper); transition: border-color 0.2s, background 0.2s;
+  }
+  textarea { resize: vertical; min-height: 3.2em; }
+  input:focus, textarea:focus { outline: none; border-color: var(--soot); background: var(--color-surface); }
+  input::placeholder, textarea::placeholder { color: var(--color-neutral-500); }
+  .hint { font-size: 14px; color: var(--color-neutral-700); }
+  .err { display: none; font-size: 14px; font-weight: 650; color: var(--brick); }
+  .field.is-bad .err { display: block; }
+  .field.is-bad :is(input, textarea), .field.is-bad .area { border-color: var(--brick); }
+
+  .areas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+  .field .area { display: grid; gap: 2px; padding: 12px 14px; border-radius: var(--radius-lg); border: 1.5px solid var(--card-border); background: var(--label-paper); cursor: pointer; font-weight: 700; position: relative; transition: border-color 0.2s, background 0.2s, color 0.2s; }
+  .area input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .area .mono { color: var(--color-ink-label); font-size: 12px; }
+  .area:has(input:checked) { background: var(--soot); border-color: var(--soot); color: var(--bone); }
+  .area:has(input:checked) .mono { color: var(--butter); }
+  .area:has(input:focus-visible) { outline: 2px solid var(--brick); outline-offset: 3px; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .stepper { display: grid; grid-template-columns: 44px 1fr 44px; border-radius: var(--radius-lg); border: 1.5px solid var(--card-border); background: var(--label-paper); overflow: hidden; }
+  .stepper input { border: 0; border-radius: 0; text-align: center; padding-inline: 0; background: transparent; font-weight: 700; -moz-appearance: textfield; appearance: textfield; }
+  .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .stepper button { font: inherit; font-size: 22px; border: 0; background: none; color: var(--color-ink-head); cursor: pointer; }
+  .stepper button:active { background: var(--butter); }
+  .coupon { font-weight: 700; letter-spacing: 0.04em; color: var(--moss); background: var(--label-paper); }
+
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .summary { display: grid; gap: 6px; padding: var(--space-4); border-radius: var(--radius-lg); background: var(--label-paper); border: 1.5px dashed var(--brass); margin: 0; }
+  .summary div { display: flex; justify-content: space-between; gap: var(--space-3); }
+  .summary dt, .summary dd { margin: 0; }
+  .summary dd { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+  .summary__total { border-top: 1px solid var(--hairline); padding-top: 8px; margin-top: 4px; font-size: 21px; }
+  .summary__total dd { font-family: var(--font-display); font-weight: 400; color: var(--brick); font-size: 26px; line-height: 1.1; }
+
+  .reassure { font-weight: 650; text-align: center; font-size: 16px; }
+  .submit {
+    font: inherit; font-weight: 800; font-size: 18px; width: 100%; min-height: 58px; padding: 14px 20px; cursor: pointer;
+    border: 0; border-radius: var(--radius-button); background: var(--soot); color: var(--bone); box-shadow: var(--paper-shadow-lift);
+    transition: background 0.25s, transform 0.2s var(--ease-spring);
+  }
+  .submit:hover { background: var(--brick); }
+  .submit:active { transform: scale(0.98); }
+  .submit__busy { display: none; align-items: center; justify-content: center; gap: 10px; }
+  .submit[aria-busy='true'] .submit__idle { display: none; }
+  .submit[aria-busy='true'] .submit__busy { display: inline-flex; }
+  .submit:disabled { cursor: progress; background: var(--soot-2); }
+  .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--hairline-dark); border-top-color: var(--bone); animation: spin 0.8s linear infinite; }
+
+  .failed { display: grid; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--label-paper); border: 2px solid var(--brick); }
+  .form[hidden], .failed[hidden], .thanks[hidden], [data-district][hidden] { display: none; }
+  .failed__title { font-weight: 800; color: var(--brick); font-size: 18px; }
+  .failed__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .ghost { font: inherit; font-weight: 700; font-size: 15px; padding: 10px 16px; border-radius: var(--radius-button); border: 1.5px solid var(--soot); background: none; color: var(--soot); cursor: pointer; }
+
+  .thanks { display: grid; gap: var(--space-3); justify-items: start; position: relative; outline: none; }
+  .thanks :global(.thanks__flower) { position: absolute; right: 0; top: -8px; width: 72px; animation: spin 18s linear infinite; }
+  .thanks__id { font-family: var(--font-display); font-size: clamp(36px, 10vw, 52px); line-height: 1; color: var(--mark-ink); }
+  .thanks__line { font-size: 19px; font-weight: 600; max-width: 34ch; }
+
+  .dms { display: grid; gap: var(--space-4); }
+  .dms__title { font-size: clamp(26px, 6.4vw, 36px); }
+
+  .foot { display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; padding-block: var(--space-6) calc(var(--space-24) + env(safe-area-inset-bottom)); border-top: 1px solid var(--hairline); }
+
+  .sticky {
+    position: fixed; z-index: 20; left: var(--space-3); right: var(--space-3); bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+    display: flex; justify-content: space-between; align-items: center; gap: var(--space-3);
+    padding: 14px 22px; border-radius: var(--radius-pill); background: var(--soot); color: var(--bone); font-weight: 800; font-size: 17px;
+    box-shadow: var(--paper-shadow-lift); transition: translate 0.4s var(--ease-out), opacity 0.3s;
+  }
+  .sticky s { color: var(--color-neutral-500); font-weight: 600; margin-right: 4px; }
+  .sticky:hover { color: var(--bone); }
+  .sticky.is-away { translate: 0 160%; opacity: 0; pointer-events: none; }
+  :global(html:not(.js)) .sticky { display: none; }
+
+  @media (min-width: 960px) {
+    .page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-12); align-items: start; }
+    .intro { grid-column: 1 / -1; padding: var(--space-12); }
+    .intro :global(.intro__sun) { width: 220px; right: 4%; top: -50px; }
+    .gallery { position: sticky; top: var(--space-6); }
+    .track { grid-auto-columns: 100%; }
+    .order { padding: var(--space-8); }
+    .sticky { display: none; }
+    .foot { padding-bottom: var(--space-8); }
+  }
+</style>

@@ -1,0 +1,113 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const ENDPOINT = 'https://orders.test/exec';
+
+async function useEndpoint(page: Page) {
+  await page.locator('[data-order-form]').evaluate((f: HTMLFormElement, url) => {
+    f.dataset.pricing = JSON.stringify({ ...JSON.parse(f.dataset.pricing!), endpoint: url });
+  }, ENDPOINT);
+}
+
+async function fill(page: Page) {
+  await page.getByLabel('Full name').fill('Rafi Ahmed');
+  await page.getByLabel('Phone number').fill('+880 1712 345678');
+  await page.getByRole('radio', { name: /Outside Dhaka/ }).check();
+  await page.getByLabel('District').fill('Sylhet');
+  await page.getByLabel('Full address').fill('House 4, Road 2, Zindabazar');
+  await page.getByRole('button', { name: 'One more' }).click();
+}
+
+test('/finisher: a full order reaches the sheet endpoint and shows the order ID', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  let body: Record<string, unknown> | null = null;
+  let calls = 0;
+  await page.route(ENDPOINT, async (route) => {
+    calls++;
+    body = JSON.parse(route.request().postData()!);
+    await new Promise((r) => setTimeout(r, 400));
+    await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, orderId: 'HS-FIN-0001', total: 3150 }) });
+  });
+  await page.goto('/finisher');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your medal needs a home.');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+  await expect(page.getByText('Code FINISHER150 applied')).toBeVisible();
+  await expect(page.getByText('Valid till 15 January 2027')).toBeVisible();
+  await useEndpoint(page);
+  await fill(page);
+  await expect(page.locator('[data-sum-total]')).toHaveText('৳3,150');
+  await page.waitForTimeout(2600);
+  const submit = page.locator('[data-submit]');
+  await submit.click();
+  await expect(submit).toBeDisabled();
+  await submit.click({ force: true }).catch(() => {});
+  await expect(page.locator('[data-order-id]')).toHaveText('HS-FIN-0001');
+  await expect(page.locator('[data-order-form]')).toBeHidden();
+  await expect(page.getByText("We'll call you within 24 hours")).toBeVisible();
+  expect(calls).toBe(1);
+  expect(body).toMatchObject({ campaign: 'finisher', phone: '01712345678', area: 'outside', district: 'Sylhet', quantity: 2, coupon: 'FINISHER150', website: '' });
+  expect(errors).toEqual([]);
+});
+
+test('/finisher: a failed order keeps the details and offers DMs, and a retry reuses the same request', async ({ page }) => {
+  const ids: string[] = [];
+  let fail = true;
+  await page.route(ENDPOINT, async (route) => {
+    ids.push(JSON.parse(route.request().postData()!).requestId);
+    if (fail) return route.abort('internetdisconnected');
+    await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, orderId: 'HS-FIN-0002' }) });
+  });
+  await page.goto('/finisher');
+  await useEndpoint(page);
+  await fill(page);
+  await page.waitForTimeout(2600);
+  await page.locator('[data-submit]').click();
+  const failed = page.locator('[data-failed]');
+  await expect(failed).toBeVisible();
+  await expect(failed.getByRole('link', { name: /Instagram/ })).toBeVisible();
+  await expect(page.getByLabel('Full name')).toHaveValue('Rafi Ahmed');
+  fail = false;
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('[data-order-id]')).toHaveText('HS-FIN-0002');
+  expect(ids).toHaveLength(2);
+  expect(ids[0]).toBe(ids[1]);
+});
+
+test('/finisher: invalid fields are flagged and nothing is sent', async ({ page }) => {
+  let calls = 0;
+  await page.route(ENDPOINT, (route) => { calls++; return route.abort(); });
+  await page.goto('/finisher');
+  await useEndpoint(page);
+  await page.getByLabel('Phone number').fill('12345');
+  // on a phone the floating "Order now" bar slides away once the form is in view
+  await page.locator('[data-submit]').scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-sticky]')).toHaveClass(/is-away/);
+  await page.locator('[data-submit]').click();
+  await expect(page.getByText('Please write your name.')).toBeVisible();
+  await expect(page.getByText("doesn't look like a Bangladeshi mobile")).toBeVisible();
+  await expect(page.getByText('Choose where we deliver.')).toBeVisible();
+  await expect(page.getByLabel('District')).toBeHidden();
+  expect(calls).toBe(0);
+});
+
+test('/finisher: after 15 January 2027 the offer closes itself', async ({ page }) => {
+  await page.clock.install({ time: new Date('2027-01-16T00:00:01+06:00') });
+  await page.goto('/finisher');
+  await expect(page.getByText('This finisher offer has ended')).toBeVisible();
+  await expect(page.locator('[data-order-form]')).toBeHidden();
+  await expect(page.locator('.price')).toBeHidden();
+  await expect(page.locator('.ended').getByRole('link', { name: /Messenger/ })).toBeVisible();
+});
+
+test('/finisher: still open on the last evening in Dhaka', async ({ page }) => {
+  await page.clock.install({ time: new Date('2027-01-15T23:59:00+06:00') });
+  await page.goto('/finisher');
+  await expect(page.locator('[data-order-form]')).toBeVisible();
+  await expect(page.getByText('This finisher offer has ended')).toBeHidden();
+});
+
+test('/finisher: phone layout has no sideways scroll', async ({ page }) => {
+  await page.goto('/finisher');
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
