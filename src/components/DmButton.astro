@@ -7,7 +7,7 @@ const { label = 'DM to order' } = Astro.props;
 <div class="dm" role="group" aria-label={label}>
   <span class="dm__label mono">{label}</span>
   <div class="dm__pair">
-    <a class="dm__btn dm__btn--solid mono" href={igDm()} target="_blank" rel="noopener noreferrer" data-dm="instagram" data-cursor="INSTAGRAM">
+    <a class="dm__btn mono" href={igDm()} target="_blank" rel="noopener noreferrer" data-dm="instagram" data-cursor="INSTAGRAM">
       <span>Instagram</span><span aria-hidden="true">→</span>
     </a>
     <a class="dm__btn mono" href={fbDm()} target="_blank" rel="noopener noreferrer" data-dm="messenger" data-cursor="MESSENGER">
@@ -23,20 +23,16 @@ const { label = 'DM to order' } = Astro.props;
   .dm__btn {
     display: inline-flex; align-items: center; justify-content: space-between; gap: var(--space-3); white-space: nowrap; min-width: 0;
     padding: var(--space-4) var(--space-6); font-size: var(--text-mono-lg);
-    border-radius: var(--radius-button); border: 1px solid var(--color-ink-head); color: var(--color-ink-head);
+    border-radius: var(--radius-button); border: 1px solid var(--color-ink-head); background: var(--color-ink-head); color: var(--color-cream);
     transition: background 0.25s var(--ease-out), color 0.25s var(--ease-out), gap 0.25s var(--ease-out), transform 0.25s var(--ease-out);
   }
-  .dm__btn:hover { gap: var(--space-4); transform: translateY(-2px); }
-  .dm__btn--solid { background: var(--color-ink-head); color: var(--color-cream); }
-  .dm__btn--solid:hover { color: var(--color-cream); background: var(--brick); border-color: var(--brick); }
-  .dm__btn:not(.dm__btn--solid):hover { background: var(--color-ink-head); color: var(--color-cream); }
+  /* both channels are equal choices: same fill, so neither looks like a toggle that is switched on */
+  .dm__btn:hover { gap: var(--space-4); transform: translateY(-2px); color: var(--color-cream); background: var(--brick); border-color: var(--brick); }
   @media (max-width: 599px) {
     .dm { display: grid; width: 100%; }
     .dm__btn { padding: var(--space-4); gap: var(--space-2); font-size: var(--text-mono); }
   }
   :global(:is([data-ground="dark"], [data-ground="brick"])) .dm__label { color: var(--color-on-dark-mono); }
-  :global(:is([data-ground="dark"], [data-ground="brick"])) .dm__btn { border-color: var(--color-cream); color: var(--color-cream); }
-  :global(:is([data-ground="dark"], [data-ground="brick"])) .dm__btn--solid { background: var(--color-cream); color: var(--color-dark); }
-  :global(:is([data-ground="dark"], [data-ground="brick"])) .dm__btn--solid:hover { color: var(--color-dark); }
-  :global(:is([data-ground="dark"], [data-ground="brick"])) .dm__btn:not(.dm__btn--solid):hover { background: var(--color-cream); color: var(--color-dark); }
+  :global(:is([data-ground="dark"], [data-ground="brick"])) .dm__btn { border-color: var(--color-cream); background: var(--color-cream); color: var(--color-dark); }
+  :global(:is([data-ground="dark"], [data-ground="brick"])) .dm__btn:hover { background: var(--butter); border-color: var(--butter); color: var(--color-dark); }
 </style>

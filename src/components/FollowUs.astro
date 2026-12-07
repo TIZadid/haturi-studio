@@ -15,11 +15,11 @@ const {
     <p class="follow__text">{text}</p>
   </div>
   <div class="follow__links">
-    <a class="follow__btn follow__btn--solid mono" href={igProfile()} target="_blank" rel="noopener noreferrer" data-follow-link="instagram">
-      <span>Instagram</span><span class="follow__handle">{site.instagram}</span>
+    <a class="follow__btn mono" href={igProfile()} target="_blank" rel="noopener noreferrer" data-follow-link="instagram">
+      <span>Instagram →</span><span class="follow__handle">{site.instagram}</span>
     </a>
     <a class="follow__btn mono" href={fbPage()} target="_blank" rel="noopener noreferrer" data-follow-link="facebook">
-      <span>Facebook</span><span class="follow__handle">{site.facebook}</span>
+      <span>Facebook →</span><span class="follow__handle">{site.facebook}</span>
     </a>
   </div>
 </aside>
@@ -30,11 +30,11 @@ const {
   .follow__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
   .follow__btn {
     display: grid; gap: 2px; justify-items: start; padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg);
-    border: 1.5px solid var(--color-ink-head); color: var(--color-ink-head); text-decoration: none;
+    border: 1.5px solid var(--color-ink-head); background: var(--color-ink-head); color: var(--color-cream); text-decoration: none;
     transition: transform 0.25s var(--ease-out), background 0.25s;
   }
-  .follow__btn:hover { transform: translateY(-2px); }
-  .follow__btn--solid { background: var(--color-ink-head); color: var(--color-cream); }
+  /* the two pages are equal choices: same fill, so neither looks selected */
+  .follow__btn:hover { transform: translateY(-2px); background: var(--brick); border-color: var(--brick); color: var(--color-cream); }
   /* the handle is spelled out in body type: an @ in the label face reads as an "a" */
   .follow__handle { font-family: var(--font-body); font-weight: 600; text-transform: none; letter-spacing: 0; opacity: 0.8; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 

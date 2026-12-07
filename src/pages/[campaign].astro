@@ -111,8 +111,13 @@ const pricing = { campaign: campaign.id, offerPrice: c.offerPrice, delivery: c.d
 
           <div class="field" data-district hidden>
             <label for="f-district">District</label>
-            <input id="f-district" name="district" type="text" list="districts" autocomplete="address-level2" maxlength="40" />
-            <datalist id="districts">{DISTRICTS.filter((d) => d !== 'Dhaka').map((d) => <option value={d} />)}</datalist>
+            <!-- a real dropdown of every district outside Dhaka, so nothing has to be typed or spelled -->
+            <div class="select">
+              <select id="f-district" name="district" autocomplete="address-level2">
+                <option value="" selected disabled>Choose your district</option>
+                {DISTRICTS.filter((d) => d !== 'Dhaka').sort((a, b) => a.localeCompare(b)).map((d) => <option value={d}>{d}</option>)}
+              </select>
+            </div>
             <p class="err" data-err-for="district">Which district?</p>
           </div>
 
@@ -256,18 +261,22 @@ const pricing = { campaign: campaign.id, offerPrice: c.offerPrice, delivery: c.d
   .field { display: grid; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
   .field label, .field legend { font-weight: 700; font-size: 16px; color: var(--color-ink-head); padding: 0; }
   .opt { font-weight: 500; color: var(--color-neutral-700); }
-  input, textarea {
+  input, textarea, select {
     font: inherit; font-size: 17px; color: var(--color-ink-head); width: 100%;
     padding: 13px 14px; border-radius: var(--radius-lg); border: 1.5px solid var(--card-border);
     background: var(--label-paper); transition: border-color 0.2s, background 0.2s;
   }
   textarea { resize: vertical; min-height: 3.2em; }
-  input:focus, textarea:focus { outline: none; border-color: var(--soot); background: var(--color-surface); }
+  .select { position: relative; }
+  .select select { appearance: none; -webkit-appearance: none; padding-right: 44px; cursor: pointer; }
+  .select select:invalid, .select select:has(option[value='']:checked) { color: var(--color-neutral-500); }
+  .select::after { content: "▾"; position: absolute; right: 16px; top: 50%; translate: 0 -50%; pointer-events: none; font-size: 16px; color: var(--color-ink-head); }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--soot); background: var(--color-surface); }
   input::placeholder, textarea::placeholder { color: var(--color-neutral-500); }
   .hint { font-size: 14px; color: var(--color-neutral-700); }
   .err { display: none; font-size: 14px; font-weight: 650; color: var(--brick); }
   .field.is-bad .err { display: block; }
-  .field.is-bad :is(input, textarea), .field.is-bad .area { border-color: var(--brick); }
+  .field.is-bad :is(input, textarea, select), .field.is-bad .area { border-color: var(--brick); }
 
   .areas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
   .field .area { display: grid; gap: 2px; padding: 12px 14px; border-radius: var(--radius-lg); border: 1.5px solid var(--card-border); background: var(--label-paper); cursor: pointer; font-weight: 700; position: relative; transition: border-color 0.2s, background 0.2s, color 0.2s; }

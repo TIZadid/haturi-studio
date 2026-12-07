@@ -1,4 +1,4 @@
-// Bangladesh's 64 districts, offered as suggestions for the delivery district (free text is still accepted).
+// Bangladesh's 64 districts. The order form offers every one except Dhaka (which has its own option) in a dropdown.
 export const DISTRICTS = [
   'Bagerhat', 'Bandarban', 'Barguna', 'Barishal', 'Bhola', 'Bogura', 'Brahmanbaria', 'Chandpur', 'Chapai Nawabganj',
   'Chattogram', 'Chuadanga', "Cox's Bazar", 'Cumilla', 'Dhaka', 'Dinajpur', 'Faridpur', 'Feni', 'Gaibandha', 'Gazipur',

@@ -12,7 +12,7 @@ async function fill(page: Page) {
   await page.getByLabel('Full name').fill('Rafi Ahmed');
   await page.getByLabel('Phone number').fill('+880 1712 345678');
   await page.getByRole('radio', { name: /Outside Dhaka/ }).check();
-  await page.getByLabel('District').fill('Sylhet');
+  await page.getByLabel('District').selectOption('Sylhet');
   await page.getByLabel('Full address').fill('House 4, Road 2, Zindabazar');
   await page.getByRole('button', { name: 'One more' }).click();
 }
@@ -132,4 +132,19 @@ test('/finisher: the chosen delivery area reads as selected, and the whole coupo
   await expect.poll(() => inside.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(soot);
   const coupon = page.locator('#f-coupon');
   expect(await coupon.evaluate((e: HTMLInputElement) => e.scrollWidth <= e.clientWidth)).toBe(true);
+});
+
+test('/finisher: outside Dhaka asks for the district from a full dropdown, not free text', async ({ page }) => {
+  await page.goto('/finisher');
+  const district = page.getByLabel('District');
+  await expect(district).toBeHidden();
+  await page.getByRole('radio', { name: /Outside Dhaka/ }).check();
+  await expect(district).toBeVisible();
+  expect(await district.evaluate((e) => e.tagName)).toBe('SELECT');
+  const options = await district.locator('option').allTextContents();
+  expect(options[0]).toBe('Choose your district');
+  expect(options).toHaveLength(64); // the prompt plus the 63 districts outside Dhaka
+  expect(options).toContain('Sylhet');
+  expect(options).toContain('Cox\'s Bazar');
+  expect(options).not.toContain('Dhaka');
 });
