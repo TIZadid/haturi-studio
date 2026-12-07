@@ -1,7 +1,7 @@
 import { normalizePhone, quote, taka, type Area } from '../lib/order';
 
 interface Pricing {
-  campaign: string; offerPrice: number; delivery: Record<Area, number>; maxQty: number;
+  campaign: string; offerPrice: number; regularPrice: number; delivery: Record<Area, number>; maxQty: number;
   code: string; endsAt: number; endpoint: string; product: string;
 }
 
@@ -20,6 +20,27 @@ export function startGallery() {
   }, { root: track, threshold: 0.6 });
   slides.forEach((s) => io.observe(s));
   dots.forEach((d, i) => d.addEventListener('click', () => slides[i].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })));
+
+  // desktop: arrows and arrow keys step one photo at a time; the arrows hide at either end
+  const prev = document.querySelector<HTMLButtonElement>('[data-gallery-prev]');
+  const next = document.querySelector<HTMLButtonElement>('[data-gallery-next]');
+  const step = (dir: number) => {
+    const w = slides[0]?.getBoundingClientRect().width ?? track.clientWidth;
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    track.scrollBy({ left: dir * (w + gap), behavior: 'smooth' });
+  };
+  const ends = () => {
+    if (prev) prev.disabled = track.scrollLeft <= 4;
+    if (next) next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+  };
+  prev?.addEventListener('click', () => step(-1));
+  next?.addEventListener('click', () => step(1));
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+  });
+  track.addEventListener('scroll', ends, { passive: true });
+  ends();
 }
 
 export function startSticky() {
@@ -57,7 +78,9 @@ export function startOrderForm() {
   function render() {
     const q = quote(pricing, Number(qty.value), area());
     $('[data-sum-qty]').textContent = String(q.qty);
-    $('[data-sum-items]').textContent = taka(q.items);
+    $('[data-sum-regular]').textContent = taka(q.regular);
+    $('[data-sum-saved]').textContent = `−${taka(q.saved)}`;
+    $('[data-sum-save]').textContent = taka(q.saved);
     $('[data-sum-delivery]').textContent = area() ? taka(q.delivery) : 'Choose an area';
     $('[data-sum-total]').textContent = taka(q.total);
     const outside = area() === 'outside';

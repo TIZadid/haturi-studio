@@ -20,7 +20,7 @@ export function normalizePhone(input: string): string | null {
   return /^01[3-9]\d{8}$/.test(s) ? s : null;
 }
 
-export interface Pricing { offerPrice: number; delivery: Record<Area, number>; maxQty: number }
+export interface Pricing { offerPrice: number; regularPrice?: number; delivery: Record<Area, number>; maxQty: number }
 
 export function clampQty(n: number, max: number): number {
   return Number.isFinite(n) ? Math.min(max, Math.max(1, Math.round(n))) : 1;
@@ -29,8 +29,10 @@ export function clampQty(n: number, max: number): number {
 export function quote(p: Pricing, qty: number, area: Area | '') {
   const q = clampQty(qty, p.maxQty);
   const items = p.offerPrice * q;
+  // what the same pieces cost at the regular price, and so how much the offer takes off
+  const regular = Math.max(items, (p.regularPrice ?? p.offerPrice) * q);
   const delivery = area ? p.delivery[area] : 0;
-  return { qty: q, items, delivery, total: items + delivery };
+  return { qty: q, regular, saved: regular - items, items, delivery, total: items + delivery };
 }
 
 /** ৳1,500 — Bangladeshi grouping (1,00,000), Latin digits. */

@@ -18,9 +18,10 @@ describe('normalizePhone', () => {
 });
 
 describe('quote', () => {
-  const p = { offerPrice: 1500, delivery: { inside: 100, outside: 150 }, maxQty: 5 };
-  it('one inside Dhaka', () => expect(quote(p, 1, 'inside')).toEqual({ qty: 1, items: 1500, delivery: 100, total: 1600 }));
-  it('three outside Dhaka', () => expect(quote(p, 3, 'outside')).toEqual({ qty: 3, items: 4500, delivery: 150, total: 4650 }));
+  const p = { offerPrice: 1500, regularPrice: 1650, delivery: { inside: 100, outside: 150 }, maxQty: 5 };
+  it('one inside Dhaka', () => expect(quote(p, 1, 'inside')).toEqual({ qty: 1, regular: 1650, saved: 150, items: 1500, delivery: 100, total: 1600 }));
+  it('three outside Dhaka', () => expect(quote(p, 3, 'outside')).toEqual({ qty: 3, regular: 4950, saved: 450, items: 4500, delivery: 150, total: 4650 }));
+  it('no regular price means nothing saved', () => expect(quote({ ...p, regularPrice: undefined }, 2, 'inside')).toMatchObject({ regular: 3000, saved: 0 }));
   it('no area yet means no delivery', () => expect(quote(p, 2, '').total).toBe(3000));
   it('clamps quantity to 1–max', () => {
     expect(clampQty(0, 5)).toBe(1);

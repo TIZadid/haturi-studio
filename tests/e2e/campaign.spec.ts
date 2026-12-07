@@ -42,6 +42,10 @@ test('/finisher: a full order reaches the sheet endpoint and shows the order ID'
   await useEndpoint(page);
   await fill(page);
   await expect(page.locator('[data-sum-total]')).toHaveText('৳3,150');
+  // the summary shows the regular price, what the code takes off, and the saving
+  await expect(page.locator('[data-sum-regular]')).toHaveText('৳3,300');
+  await expect(page.locator('[data-sum-saved]')).toHaveText('−৳300');
+  await expect(page.locator('[data-sum-save]')).toHaveText('৳300');
   await page.waitForTimeout(2600);
   const submit = page.locator('[data-submit]');
   await submit.click();
@@ -147,4 +151,26 @@ test('/finisher: outside Dhaka asks for the district from a full dropdown, not f
   expect(options).toContain('Sylhet');
   expect(options).toContain('Cox\'s Bazar');
   expect(options).not.toContain('Dhaka');
+});
+
+test('/finisher: on desktop, arrows step through the photos', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones swipe');
+  await page.goto('/finisher');
+  const track = page.locator('[data-track]');
+  const prev = page.locator('[data-gallery-prev]'), next = page.locator('[data-gallery-next]');
+  await expect(next).toBeVisible();
+  await expect(prev).toBeDisabled();
+  await next.click();
+  await expect.poll(() => track.evaluate((t) => t.scrollLeft)).toBeGreaterThan(100);
+  await expect(prev).toBeEnabled();
+  await prev.click();
+  await expect.poll(() => track.evaluate((t) => t.scrollLeft)).toBeLessThan(5);
+});
+
+test('/finisher: the sun sits inside the intro card on desktop', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'on phones it peeks over the corner on purpose');
+  await page.goto('/finisher');
+  const card = (await page.locator('.intro').boundingBox())!, sun = (await page.locator('.intro__sun').boundingBox())!;
+  expect(sun.y).toBeGreaterThanOrEqual(card.y);
+  expect(sun.x + sun.width).toBeLessThanOrEqual(card.x + card.width);
 });

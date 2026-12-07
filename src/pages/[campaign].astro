@@ -24,7 +24,7 @@ const p = product.data;
 const photos = c.photos ?? [{ src: p.hero, alt: p.heroAlt }, ...p.owners, ...p.gallery];
 const endsAt = offerEndsAt(c.validUntil);
 const until = longDate(c.validUntil);
-const pricing = { campaign: campaign.id, offerPrice: c.offerPrice, delivery: c.delivery, maxQty: c.maxQty, code: c.code, endsAt: endsAt.getTime(), endpoint: site.orderEndpoint, product: p.name };
+const pricing = { campaign: campaign.id, offerPrice: c.offerPrice, regularPrice: c.regularPrice, delivery: c.delivery, maxQty: c.maxQty, code: c.code, endsAt: endsAt.getTime(), endpoint: site.orderEndpoint, product: p.name };
 ---
 <Campaign title={`${c.headline} — ${site.name}`} description={c.subline} image={p.hero} endsAt={endsAt}>
   <header class="top wrap">
@@ -53,6 +53,9 @@ const pricing = { campaign: campaign.id, offerPrice: c.offerPrice, delivery: c.d
           </figure>
         ))}
       </div>
+      <!-- a mouse can't swipe: arrows step through the photos on desktop -->
+      <button type="button" class="nav nav--prev" data-gallery-prev aria-label="Previous photo">←</button>
+      <button type="button" class="nav nav--next" data-gallery-next aria-label="Next photo">→</button>
       <div class="dots" aria-hidden="true">
         {photos.map((_, i) => <button type="button" tabindex="-1" class:list={['dot', i === 0 && 'is-on']} data-dot={i}></button>)}
       </div>
@@ -153,9 +156,11 @@ const pricing = { campaign: campaign.id, offerPrice: c.offerPrice, delivery: c.d
           </div>
 
           <dl class="summary" aria-live="polite">
-            <div><dt>Hanger {taka(c.offerPrice)} × <span data-sum-qty>1</span></dt><dd data-sum-items>{taka(c.offerPrice)}</dd></div>
+            <div><dt>Hanger {taka(c.regularPrice)} × <span data-sum-qty>1</span></dt><dd data-sum-regular>{taka(c.regularPrice)}</dd></div>
+            <div class="summary__off"><dt>{c.priceLabel} <span class="summary__code">{c.code}</span></dt><dd data-sum-saved>−{taka(c.regularPrice - c.offerPrice)}</dd></div>
             <div><dt>Delivery</dt><dd data-sum-delivery>Choose an area</dd></div>
             <div class="summary__total"><dt>Total</dt><dd data-sum-total>{taka(c.offerPrice)}</dd></div>
+            <div class="summary__save"><dt>You save</dt><dd data-sum-save>{taka(c.regularPrice - c.offerPrice)}</dd></div>
           </dl>
 
           <p class="reassure">{c.reassure}</p>
@@ -226,7 +231,19 @@ const pricing = { campaign: campaign.id, offerPrice: c.offerPrice, delivery: c.d
   .lede { font-size: clamp(18px, 4.4vw, 22px); }
   .bangla { font-size: 18px; color: var(--brass-deep); font-weight: 600; }
 
-  .gallery { display: grid; gap: var(--space-3); min-width: 0; }
+  .gallery { display: grid; gap: var(--space-3); min-width: 0; position: relative; }
+  .nav { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .nav {
+      display: grid; place-items: center; position: absolute; top: calc((100% - 20px) / 2); translate: 0 -50%; z-index: 2;
+      width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--label-paper); color: var(--soot);
+      font-size: 20px; cursor: pointer; box-shadow: var(--paper-shadow); transition: scale 0.25s var(--ease-spring), opacity 0.25s;
+    }
+    .nav:hover { scale: 1.08; }
+    .nav:disabled { opacity: 0; pointer-events: none; }
+    .nav--prev { left: var(--space-3); }
+    .nav--next { right: var(--space-3); }
+  }
   .track { display: grid; grid-auto-flow: column; grid-auto-columns: 86%; gap: var(--space-3); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; border-radius: var(--radius-photo); }
   .track::-webkit-scrollbar { display: none; }
   .slide { scroll-snap-align: center; aspect-ratio: 4 / 5; border-radius: var(--radius-photo); overflow: hidden; background: var(--butter); }
@@ -307,6 +324,10 @@ const pricing = { campaign: campaign.id, offerPrice: c.offerPrice, delivery: c.d
   .summary div { display: flex; justify-content: space-between; gap: var(--space-3); }
   .summary dt, .summary dd { margin: 0; }
   .summary dd { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+  .summary__off dt, .summary__off dd { color: var(--moss); }
+  .summary__code { font-family: var(--font-label); font-weight: 650; font-size: 12px; letter-spacing: var(--track-mono); padding: 2px 6px; border-radius: var(--radius-pill); border: 1.5px solid currentColor; margin-left: 4px; white-space: nowrap; }
+  .summary .summary__save { justify-content: flex-end; gap: var(--space-2); font-size: 15px; color: var(--moss); }
+  .summary__save dd { color: var(--moss); }
   .summary__total { border-top: 1px solid var(--hairline); padding-top: 8px; margin-top: 4px; font-size: 21px; }
   .summary__total dd { font-family: var(--font-display); font-weight: 400; color: var(--brick); font-size: 26px; line-height: 1.1; }
 
@@ -335,7 +356,8 @@ const pricing = { campaign: campaign.id, offerPrice: c.offerPrice, delivery: c.d
   .thanks__id { font-family: var(--font-display); font-size: clamp(36px, 10vw, 52px); line-height: 1; color: var(--mark-ink); }
   .thanks__line { font-size: 19px; font-weight: 600; max-width: 34ch; }
 
-  .dms { display: grid; gap: var(--space-4); }
+  /* clearly its own section, well below the order card and its follow line */
+  .dms { display: grid; gap: var(--space-4); margin-top: var(--space-12); padding-top: var(--space-8); border-top: 1.5px dashed var(--hairline); }
   .dms__title { font-size: clamp(26px, 6.4vw, 36px); }
 
   .foot { display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; padding-block: var(--space-6) calc(var(--space-24) + env(safe-area-inset-bottom)); border-top: 1px solid var(--hairline); }
@@ -354,7 +376,9 @@ const pricing = { campaign: campaign.id, offerPrice: c.offerPrice, delivery: c.d
   @media (min-width: 960px) {
     .page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-12); align-items: start; }
     .intro { grid-column: 1 / -1; padding: var(--space-12); }
-    .intro :global(.intro__sun) { width: 220px; right: 4%; top: -50px; }
+    /* on wide screens the sun sits wholly inside the card, so the card edge never cuts it flat */
+    .intro { position: relative; }
+    .intro :global(.intro__sun) { width: 170px; right: 48px; top: 40px; }
     .gallery { position: sticky; top: var(--space-6); }
     .track { grid-auto-columns: 100%; }
     .order { padding: var(--space-8); }
