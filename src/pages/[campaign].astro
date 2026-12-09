@@ -45,6 +45,7 @@ const pricing = { campaign: campaign.id, offerPrice: c.offerPrice, regularPrice:
     </section>
 
     <section class="gallery" aria-label={`Photos of the ${p.name}`}>
+      <div class="stage">
       <div class="track" data-track tabindex="0">
         {photos.map((ph, i) => (
           <figure class="slide">
@@ -53,9 +54,11 @@ const pricing = { campaign: campaign.id, offerPrice: c.offerPrice, regularPrice:
           </figure>
         ))}
       </div>
-      <!-- a mouse can't swipe: arrows step through the photos on desktop -->
-      <button type="button" class="nav nav--prev" data-gallery-prev aria-label="Previous photo">←</button>
-      <button type="button" class="nav nav--next" data-gallery-next aria-label="Next photo">→</button>
+      <!-- a mouse can't swipe: on desktop each edge of the photo is a tall step zone that lights up on hover -->
+      <button type="button" class="nav nav--prev" data-gallery-prev aria-label="Previous photo"><span class="nav__knob"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg></span></button>
+      <button type="button" class="nav nav--next" data-gallery-next aria-label="Next photo"><span class="nav__knob"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></span></button>
+      <p class="count mono" aria-hidden="true"><span data-count>01</span> / {String(photos.length).padStart(2, '0')}</p>
+      </div>
       <div class="dots" aria-hidden="true">
         {photos.map((_, i) => <button type="button" tabindex="-1" class:list={['dot', i === 0 && 'is-on']} data-dot={i}></button>)}
       </div>
@@ -232,17 +235,42 @@ const pricing = { campaign: campaign.id, offerPrice: c.offerPrice, regularPrice:
   .bangla { font-size: 18px; color: var(--brass-deep); font-weight: 600; }
 
   .gallery { display: grid; gap: var(--space-3); min-width: 0; position: relative; }
-  .nav { display: none; }
+  .stage { position: relative; min-width: 0; }
+  .nav, .count { display: none; }
   @media (hover: hover) and (pointer: fine) {
+    /* each edge is a tall zone: a soft shade rises from that side and a frosted knob slides in */
     .nav {
-      display: grid; place-items: center; position: absolute; top: calc((100% - 20px) / 2); translate: 0 -50%; z-index: 2;
-      width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--label-paper); color: var(--soot);
-      font-size: 20px; cursor: pointer; box-shadow: var(--paper-shadow); transition: scale 0.25s var(--ease-spring), opacity 0.25s;
+      display: flex; align-items: center; position: absolute; top: 0; bottom: 0; width: 22%; z-index: 2;
+      padding: 0 var(--space-4); border: 0; background: none; cursor: pointer; color: var(--bone);
+      border-radius: var(--radius-photo); transition: opacity 0.3s;
     }
-    .nav:hover { scale: 1.08; }
+    .nav::before { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity 0.35s var(--ease-out); pointer-events: none; }
+    .nav--prev { left: 0; justify-content: flex-start; }
+    .nav--prev::before { background: linear-gradient(to right, var(--scrim), transparent); }
+    .nav--next { right: 0; justify-content: flex-end; }
+    .nav--next::before { background: linear-gradient(to left, var(--scrim), transparent); }
+    .nav__knob {
+      position: relative; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
+      background: color-mix(in oklab, var(--soot) 40%, transparent); border: 1px solid color-mix(in oklab, var(--bone) 40%, transparent);
+      backdrop-filter: blur(10px) saturate(1.3); -webkit-backdrop-filter: blur(10px) saturate(1.3);
+      box-shadow: var(--paper-shadow); opacity: 0.55;
+      transition: opacity 0.3s, translate 0.45s var(--ease-spring), scale 0.3s var(--ease-spring), background 0.3s;
+    }
+    .nav__knob svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .stage:hover .nav__knob { opacity: 0.9; }
+    .nav:hover::before { opacity: 1; }
+    .nav:hover .nav__knob { opacity: 1; scale: 1.08; background: color-mix(in oklab, var(--soot) 62%, transparent); }
+    .nav--prev:hover .nav__knob { translate: -3px 0; }
+    .nav--next:hover .nav__knob { translate: 3px 0; }
+    .nav:focus-visible .nav__knob { outline: 2px solid var(--bone); outline-offset: 3px; opacity: 1; }
     .nav:disabled { opacity: 0; pointer-events: none; }
-    .nav--prev { left: var(--space-3); }
-    .nav--next { right: var(--space-3); }
+    /* where you are in the set, frosted over the photo's corner */
+    .count {
+      display: block; position: absolute; left: var(--space-4); bottom: var(--space-4); z-index: 2; margin: 0;
+      padding: 6px 12px; border-radius: var(--radius-pill); color: var(--bone); font-size: 12px;
+      background: color-mix(in oklab, var(--soot) 35%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      pointer-events: none;
+    }
   }
   .track { display: grid; grid-auto-flow: column; grid-auto-columns: 86%; gap: var(--space-3); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; border-radius: var(--radius-photo); }
   .track::-webkit-scrollbar { display: none; }

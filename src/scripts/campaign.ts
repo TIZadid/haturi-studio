@@ -16,6 +16,8 @@ export function startGallery() {
     for (const e of entries) if (e.isIntersecting) {
       const i = slides.indexOf(e.target as HTMLElement);
       dots.forEach((d, j) => d.classList.toggle('is-on', j === i));
+      const count = document.querySelector('[data-count]');
+      if (count) count.textContent = String(i + 1).padStart(2, '0');
     }
   }, { root: track, threshold: 0.6 });
   slides.forEach((s) => io.observe(s));
